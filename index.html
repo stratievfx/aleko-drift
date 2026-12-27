@@ -127,7 +127,7 @@ html.coarse #rev{width:10px}
 #smogT{position:fixed;left:50%;top:40%;width:min(72%,280px);text-wrap:balance;text-transform:uppercase;transform:translateX(-50%);z-index:5;pointer-events:none;font:800 15px/1.3 system-ui,sans-serif;color:#ffcf6a;text-align:center;letter-spacing:.04em;text-shadow:0 2px 6px #000;opacity:0}#smogT small{text-transform:none}
 html.garage-on #smog,html.garage-on #smogT{display:none}
 #rpm{width:150px;height:6px;margin:6px auto 0;background:rgba(255,255,255,.3);border-radius:3px;overflow:hidden}
-#rpm i{display:block;height:100%;width:0;background:#fff}
+#rpm i{display:block;height:100%;width:0;background:#fff}#gear.vt{color:#ff5a4f}#rpm.vt i{background:#ff3b30}#rpm.vt{box-shadow:0 0 12px #ff3b30}
 #pop{position:fixed;top:30%;left:0;right:0;text-align:center;font:clamp(22px,5cqw,42px)/1.1 'Russo One',sans-serif;color:#fff;pointer-events:none;z-index:6;text-shadow:0 3px 0 var(--red),0 4px 10px rgba(0,0,0,.4);opacity:0;transition:opacity .25s,transform .25s;transform:scale(.9);padding:0 58px;text-wrap:balance}
 #pop.on{opacity:1;transform:scale(1)}
 #pop small{display:block;font:600 16px Rubik;text-shadow:0 1px 3px rgba(0,0,0,.6);margin-top:6px}
@@ -466,7 +466,7 @@ const CHAR={
  lada:{n:'Махалото',d:'Задното излиза само и не бърза да се прибере.',yaw:1.1,ret:.72,grip:.92},
  suv:{n:'Без драскотина',d:'Прибереш ли я без удар, мама дава по 15 лв на километър. Кротка и стабилна.',yaw:.92,ret:1.15,lat:1.04,mumPay:15},
  niva:{n:'Оре преспите',d:'Преспите не я бавят и не я удрят. Дрифт до преспата дава двойни точки.',plow:1,near:2},
- civic:{n:'VTEC-ът',d:'Лека и пъргава, но VTEC няма. С K24 високо в оборотите рита наистина. VTEC стикерите дават +10% точки.',yaw:1.14,hand:1.45,vtec:1},
+ civic:{n:'VTEC-ът',d:'Лека и пъргава, но VTEC няма. С K24 над 5700 оборота рита наистина, на всяка предавка. VTEC стикерите дават +10% точки.',yaw:1.14,hand:1.45,vtec:1},
  a3:{n:'Haldex-ът спи',d:'Тръгва като предна. Дай газ в дрифт и след половин секунда задният мост се събужда.',yaw:1.04},
  mx5:{n:'Ляво-дясно',d:'Обърнеш ли дрифта от едната страна на другата, комбото получава бонус. Лека, послушна, задна.',yaw:1.16,hand:1.15,safe:1,flick:1},
  sti:{n:'Антилаг',d:'Пусни газта в дрифт и я настъпи пак: гърми и изстрелва за секунда. По банкета не губи.',yaw:1.04,pull:1.12,shoulder:1,als:1},
@@ -601,7 +601,7 @@ const sky=new THREE.Group();scene.add(sky);{const g=new THREE.SphereGeometry(900
  const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xe9efff,blending:ADD,fog:false,depthWrite:false,transparent:true}));moon.scale.set(900,900,1);moon.position.copy(MOON).multiplyScalar(7000);sky.add(moon);
  const core=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffffff,blending:ADD,fog:false,depthWrite:false,transparent:true}));core.scale.set(260,260,1);core.position.copy(moon.position);sky.add(core);sky.children.forEach(o=>o.renderOrder=-1)}
 const LP=0,lampLights=[];for(let k=0;k<LP;k++){const L=new THREE.PointLight(0xffa85a,0,30,1.4);scene.add(L);lampLights.push(L)}
-function resize(){const ap=document.getElementById('app'),w=ap.clientWidth||innerWidth,h=ap.clientHeight||innerHeight;renderer.setSize(w,h);if(window.post){const v=renderer.getDrawingBufferSize(new THREE.Vector2());post.size(v.x,v.y)}cam.aspect=w/h;cam.fov=w<h?78:62;cam.updateProjectionMatrix()}
+let _vf=78;function resize(){const ap=document.getElementById('app'),w=ap.clientWidth||innerWidth,h=ap.clientHeight||innerHeight;renderer.setSize(w,h);if(window.post){const v=renderer.getDrawingBufferSize(new THREE.Vector2());post.size(v.x,v.y)}cam.aspect=w/h;cam.fov=_vf=w<h?78:62;cam.updateProjectionMatrix()}
 const post=window.post=(()=>{const mk=()=>new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:true});const sRT=mk(),acc=[mk(),mk()];let pi=0,fresh=true;
  const qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);qc.position.z=.5;const qs=new THREE.Scene(),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),null);qs.add(quad);
  const blur=new THREE.ShaderMaterial({uniforms:{t:{value:null},p:{value:null},zoom:{value:0},keep:{value:0},c:{value:new THREE.Vector2(.5,.56)}},depthTest:false,depthWrite:false,
@@ -1376,8 +1376,8 @@ function revIt(){if(state.run)return;if(!sndOn){pop('Звукът е спрян'
   if(!eng.wk&&wait<1.5){wait+=dt;requestAnimationFrame(f);return}
   me.t+=dt;const t=me.t,th=t>.5&&t<.75||t>1.25&&t<1.55||t>2.2&&t<3.9?1:0;c.thr+=(th-c.thr)*Math.min(1,dt*18);c.thrOn=c.thr>.05;c.rpm+=((th?t>2.2?5200:4600:850)-c.rpm)*Math.min(1,dt*(th?t>2.2?1.7:3.4:2.1));
   if(c.rpm>4400&&th){c.limT+=dt;const ph=(c.limT*(C.petrol?13:10.5))%1;c.rpm=4500-230*ph;c.cut=ph<.32}else c.cut=false;
-  pbStep(dt,c);engineSound(dt,c,false);if(mesh.flash)mesh.flash.material.opacity=Math.max(0,mesh.flash.material.opacity-dt*14);if(t<5.6)requestAnimationFrame(f);else{REV=null;hush()}};requestAnimationFrame(f)}
-function engineSound(dt,c,sliding){const E=eng,t=AC.currentTime,P=C.sp,cyl=P.cyl,ff=Math.max(8,c.rpm*(P.rv||1)/60*cyl/2),th=c.thrOn?c.thr:0,dpf=C.m.dpf,st1=C.m.stage1||C.m.turbo||C.m.bigt;
+  if(C.m.k24)vtCam(c,dt);pbStep(dt,c);engineSound(dt,c,false);if(mesh.flash)mesh.flash.material.opacity=Math.max(0,mesh.flash.material.opacity-dt*14);if(t<5.6)requestAnimationFrame(f);else{REV=null;hush()}};requestAnimationFrame(f)}
+function engineSound(dt,c,sliding){const E=eng,t=AC.currentTime,P=C.sp,cyl=P.cyl,ff=Math.max(8,c.rpm*(P.rv||1)/60*cyl/2),th=c.thrOn?c.thr:0,dpf=C.m.dpf,st1=C.m.stage1||C.m.turbo||C.m.bigt,vt=C.m.k24?c.vt||0:0;
  const tgt=th>.3&&!P.na&&!P.ev?clamp((c.rpm-1300)/1500,0,1)*(st1?1.2:1):0,ar=P.rv?850+Math.max(0,c.rpm-900)*P.rv:c.rpm;E.boost+=(tgt-E.boost)*Math.min(1,dt*(tgt>E.boost?P.lag?.9:1.6:5));E.bovT-=dt;
  if(P.ev)E.boost=0;if(!P.ev&&(st1||dpf)&&E.thrPrev>.55&&th<.2&&E.boost>.2&&E.bovT<=0){bov(Math.min(1,E.boost+.3),st1||dpf);E.bovT=.5}
  if(!P.ev&&(st1||dpf)&&c.gear>E.gear&&E.gear>0&&E.boost>.35&&E.bovT<=0){bov(E.boost*.75,st1);E.bovT=.4}E.gear=c.gear;E.thrPrev=th;
@@ -1385,10 +1385,10 @@ function engineSound(dt,c,sliding){const E=eng,t=AC.currentTime,P=C.sp,cyl=P.cyl
  // shift choreography: cut, BOV (above), clunk, then the boost swells back
  if(c.gear!==E.gearS){if(E.gearS>0&&c.gear>0){E.shT=c.gear>E.gearS?.2:.12;oneShot(E.CB,.35,c.gear>E.gearS?1:1.15,t+E.shT,1400)}E.gearS=c.gear}E.shT-=dt;const shifting=E.shT>0;
  E.fire.frequency.setTargetAtTime(ff,t,.02);E.rum.frequency.setTargetAtTime(ff,t,.02);E.sub.frequency.setTargetAtTime(ff/2,t,.02);
- if(E.wk){const q=E.wk.parameters;q.get('rpm').setTargetAtTime(ar+(c.rpm<1150?Math.sin(t*2.3)*32+Math.sin(t*.85)*26+(P.lope?Math.sin(t*9.5)*70+Math.sin(t*5.3)*55:0):0),t,.03);q.get('load').setTargetAtTime(c.cut||shifting?0:th,t,c.cut||E.wasCut||shifting?.004:.05);if(c.cut&&!E.wasCut&&!P.ev&&(dpf||st1))crackle(dpf?.09:.05+.05*Math.min(1,P.pop));E.wasCut=c.cut;q.get('rasp').setTargetAtTime(dpf?1:P.rasp||0,t,.1);q.get('cyl').value=cyl;
-  E.wg.gain.setTargetAtTime((dpf?.26:.19)*(P.vol||1)*(.62+.38*(shifting?0:th)),t,.05);E.tl.frequency.setTargetAtTime(P.muf*(C.m.k24?1+.55*(c.vt||0):1)*(dpf?1.25:1)*(st1?1.1:1)*(P.pet?.65+.55*th+(ar-850)/9000:1),t,.1);
+ if(E.wk){const q=E.wk.parameters;q.get('rpm').setTargetAtTime(ar+(c.rpm<1150?Math.sin(t*2.3)*32+Math.sin(t*.85)*26+(P.lope?Math.sin(t*9.5)*70+Math.sin(t*5.3)*55:0):0),t,.03);q.get('load').setTargetAtTime(c.cut||shifting?0:th,t,c.cut||E.wasCut||shifting?.004:.05);if(c.cut&&!E.wasCut&&!P.ev&&(dpf||st1))crackle(dpf?.09:.05+.05*Math.min(1,P.pop));E.wasCut=c.cut;q.get('rasp').setTargetAtTime(dpf?1:Math.max(P.rasp||0,.5*vt),t,vt?.03:.1);q.get('cyl').value=cyl;
+  E.wg.gain.setTargetAtTime((dpf?.26:.19)*(P.vol||1)*(.62+.38*(shifting?0:th))*(C.m.k24?.74+.62*vt:1),t,C.m.k24?.025:.05);E.tl.frequency.setTargetAtTime(P.muf*(C.m.k24?.85+1.15*vt:1)*(dpf?1.25:1)*(st1?1.1:1)*(P.pet?.65+.55*th+(ar-850)/9000:1),t,C.m.k24?.03:.1);
   // volume curve measured per engine (LV), so each one gets louder with revs whatever its pipe resonance does
-  E.gb.frequency.setTargetAtTime((P.gf||500)*(.8+.4*clamp((c.rpm-900)/3600,0,1)),t,.08);E.gg.gain.setTargetAtTime((P.grit||0)*(.35+.65*th),t,.05);
+  E.gb.frequency.setTargetAtTime(((P.gf||500)*(1-vt)+Math.max(900,P.gf||0)*vt)*(.8+.4*clamp((c.rpm-900)/3600,0,1)),t,.08);E.gg.gain.setTargetAtTime(((P.grit||0)+1.1*vt)*(.35+.65*th),t,C.m.k24?.025:.05);
   {const L=LV[(C.m.exb?'b_':'')+(C.snd||C.id)]||LV.a4,x=clamp((c.rpm-900)/450,0,7.999),k=x|0;E.lvl.gain.setTargetAtTime(L[k]+(L[k+1]-L[k])*(x-k),t,.05)}
   E.boom.gain.setTargetAtTime(P.boom[2]*Math.exp(-(((c.rpm-P.boom[1])/380)**2))*(.5+.5*th),t,.06);
   // injector clatter: strongest at idle and off throttle, metallic tick per injection
@@ -1611,10 +1611,15 @@ function limiter(c,dt,want){if(want>=4500&&c.thr>.45&&c.gear>0){c.limT=(c.limT||
 // lateral acceleration is capped so high speed means wide arcs, and speed bleeds only a little.
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // the Civic joke: the 1.4 only gets asked about VTEC, the K24 really does kick high in the revs
-function vtec(c,dt){const hi=c.rpm>3450&&c.thr>.6&&c.gear>0,k=!!C.m.k24;c.vt=clamp((c.vt||0)+(hi?dt*6:-dt*4),0,1);
- if(hi&&!c.vtOn){c.vtOn=1;if(!(c.vtSay>c.t)){c.vtSay=c.t+(k?16:20);if(k){pop(fresh(['VTEC РИТНА, ЙО!','VTEC-ът е тук!','Чу ли го? Чу ли го?!','Смени лагера, смени живота','Мина на лошия разпредвал']),'над 5500 оборота');if(eng&&sndOn&&AC)nzShot(900,2600,1.2,.16,.25)}
-  else pop(fresh(['Това VTEC ли беше?','VTEC? Брат, 1.4 е','Чакай, сега ще ритне…','Усети ли VTEC-а? Аз не','VTEC ще дойде с посещението на Стамат','По-шумно е. По-бързо не е']),fresh(['не ритна','пак не ритна','75 коня, всичките тук']))}}
- if(c.rpm<2700)c.vtOn=0;return k?1+.22*c.vt:1}
+// K24 crossover: a calm small cam below ~5700 shown rpm, a hard step above it. Upshifts drop the revs back under it, so it kicks again in every gear.
+function vtCam(c,dt){const was=c.vtOn;if(!c.vtOn&&c.rpm>3500&&c.thr>.5)c.vtOn=1;else if(c.vtOn&&(c.rpm<3180||c.thr<.25))c.vtOn=0;
+ c.vt=clamp((c.vt||0)+(c.vtOn?dt*16:-dt*9),0,1);c.vk=Math.max(0,(c.vk||0)-dt*2.2);
+ if(c.vtOn&&!was&&!(c.vtQ>0)){c.vk=1;c.vtQ=.5;if(eng&&sndOn&&AC){nzShot(420,1500,.8,.5,.42);nzShot(1400,2600,1.1,.14,.3);oneShot(eng.CB,.6,.8,0,1600);crackle(.12)}c.vtQ-=dt;return true}c.vtQ=(c.vtQ||0)-dt;return false}
+function vtec(c,dt){if(C.m.k24){if(vtCam(c,dt)&&!(c.vtSay>c.t)){c.vtSay=c.t+16;pop(fresh(['VTEC РИТНА, ЙО!','VTEC-ът е тук!','Чу ли го? Чу ли го?!','Смени лагера, смени живота','Мина на лошия разпредвал']),'над 5700 оборота')}
+  return .8+.5*c.vt+.4*c.vk*c.vt}
+ // the 1.4 only gets asked about it
+ if(c.rpm>3450&&c.thr>.6&&c.gear>0&&!c.vtOn){c.vtOn=1;if(!(c.vtSay>c.t)){c.vtSay=c.t+20;pop(fresh(['Това VTEC ли беше?','VTEC? Брат, 1.4 е','Чакай, сега ще ритне…','Усети ли VTEC-а? Аз не','VTEC ще дойде с посещението на Стамат','По-шумно е. По-бързо не е']),fresh(['не ритна','пак не ритна','75 коня, всичките тук']))}}
+ if(c.rpm<2700)c.vtOn=0;return 1}
 function arcadeStep(dt){const c=car,gp=pad(),Q=C.ch;
  let st=(K.left?1:0)-(K.right?1:0),analog=false,gas=K.gas,brk=K.brake,hand=K.hand;
  if(tSteer!==null){st=-tSteer;analog=true}if(gp){if(gp.steer){st=gp.steer;analog=true}gas=Math.max(gas,gp.gas);brk=Math.max(brk,gp.brake);hand=Math.max(hand,gp.hand)}
@@ -1911,11 +1916,11 @@ function visuals(dt){const c=car,M=mesh;M.g.position.set(c.x,c.y-.02,c.z);M.g.ro
  const CM=CAMS[opt.cam||0],port=true;const vh=c.spd>3?Math.atan2(c.vx,c.vz):c.h;let dh=vh-c.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));const ch=c.h+dh*.6,dist=CM.d*(port?1.2:1),hgt=CM.h*(port?1.2:1);
  const tx=c.x-Math.sin(ch)*dist,tz=c.z-Math.cos(ch)*dist;const lc=locate(tx,tz,c.hint);const ty=Math.max(c.y,lc.el)+hgt;
  if(camInit){cPos.set(tx,ty,tz);cLook.set(c.x,c.y+1,c.z);camInit=false}const k=1-Math.exp(-dt*6);cPos.x+=(tx-cPos.x)*k;cPos.z+=(tz-cPos.z)*k;cPos.y+=(ty-cPos.y)*k;
- cLook.lerp(_T.set(c.x+Math.sin(ch)*CM.l,c.y+1.1,c.z+Math.cos(ch)*CM.l),1-Math.exp(-dt*10));cam.position.copy(cPos);cam.lookAt(cLook);
+ cLook.lerp(_T.set(c.x+Math.sin(ch)*CM.l,c.y+1.1,c.z+Math.cos(ch)*CM.l),1-Math.exp(-dt*10));cam.position.copy(cPos);if(C.m.k24&&dt>0){const k=(c.vk||0)*(c.vt||0),b=innerWidth<innerHeight?78:62;_vf+=(b+k*k*9+(c.vt||0)*2-_vf)*Math.min(1,dt*14);if(Math.abs(cam.fov-_vf)>.02){cam.fov=_vf;cam.updateProjectionMatrix()}cam.position.x+=(Math.random()-.5)*.07*k;cam.position.y+=(Math.random()-.5)*.07*k}cam.lookAt(cLook);
 
  if(eng&&sndOn&&!REV)engineSound(dt,c,sliding)}
 
-let hudN=0;function hud(){const c=car,run=(c.maxS-c.s0)/1000,tot=(endS-c.s0)/1000;$('spd').firstChild.textContent=Math.round(c.spd*3.6);$('gear').textContent=(c.gear<0?'R':c.gear)+' · '+Math.round(c.rpm<=900?c.rpm:900+(c.rpm-900)*(C.id==='civic'?C.m.k24?1.85:1.55:1))+' об/мин';$('rpm').firstElementChild.style.width=Math.min(100,c.rpm/47)+'%';{const f=clamp((c.rpm-700)/(4600-700),0,1);$('revM').style.transform='scaleY('+(1-f).toFixed(3)+')';$('boost').style.transform='scaleY('+(c.boost||0).toFixed(3)+')';$('rev').classList.toggle('lim',!!c.cut);$('redglow').style.opacity=(clamp((c.rpm-3700)/850,0,1)*(c.cut?.9+.1*Math.random():.6)).toFixed(2)}
+let hudN=0;function hud(){const c=car,vtL=!!C.m.k24&&c.vt>.5,run=(c.maxS-c.s0)/1000,tot=(endS-c.s0)/1000;$('spd').firstChild.textContent=Math.round(c.spd*3.6);$('gear').textContent=(c.gear<0?'R':c.gear)+' · '+Math.round(c.rpm<=900?c.rpm:900+(c.rpm-900)*(C.id==='civic'?C.m.k24?1.85:1.55:1))+' об/мин'+(vtL?' · VTEC':'');$('gear').classList.toggle('vt',vtL);$('rpm').classList.toggle('vt',vtL);$('rpm').firstElementChild.style.width=Math.min(100,c.rpm/47)+'%';{const f=clamp((c.rpm-700)/(4600-700),0,1);$('revM').style.transform='scaleY('+(1-f).toFixed(3)+')';$('boost').style.transform='scaleY('+(c.boost||0).toFixed(3)+')';$('rev').classList.toggle('lim',!!c.cut);$('redglow').style.opacity=(clamp((c.rpm-3700)/850,0,1)*(c.cut?.9+.1*Math.random():.6)).toFixed(2)}
  $('score').textContent=Math.round(c.score).toLocaleString('bg');$('prog').firstElementChild.style.width=(run/tot*100)+'%';
  $('meta').textContent=`${run.toFixed(1)} / ${tot.toFixed(1)} км · ${Math.round(c.y)} м н.в. · ${fmtT(c.t)}`;
  const m=R.lm,S=c.maxS;let sec;if(m.every(Boolean)){const a=m[1].s,b=m[2].s;sec=S<m[0].s+250?'Воденицата, до лифта':S<a?'Към манастира':S<b-500?'Серпентините над манастира':S<b+300?'Бай Кръстьо':S<R.len-150?'Последните завои към Алеко':'Алеко'}else sec='Километър '+run.toFixed(1);$('sec').textContent=sec;
