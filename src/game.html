@@ -139,7 +139,7 @@ h2{font:22px/1.1 'Russo One',sans-serif;margin:22px 0 10px}
 .pbx{display:grid;gap:12px;background:#0d131c;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13px;color:var(--mut)}.pbx>div>div{display:flex;gap:6px;margin-top:6px}.pbx button{flex:1;min-width:0;min-height:44px;padding:6px 4px;font:600 13px 'Rubik',sans-serif;color:var(--ink,#e8ecf4);background:var(--card);border:2px solid var(--line);border-radius:10px;cursor:pointer}.pbx button[aria-pressed=true]{border-color:#ffd34d;color:#ffd34d}
 .dyno{display:flex;align-items:center;gap:14px;background:#0d131c;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:4px 0 6px;font-size:13px;color:var(--mut);white-space:nowrap}.dyno b{font:20px 'Russo One',sans-serif;color:#ffd34d}.dyno button{margin-left:auto;min-height:44px;padding:8px 14px}@media(max-width:360px){.dyno{gap:9px;padding:10px}.dyno b{font-size:17px}}
 .chl i{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#0b0d10}.chl em{display:block;font-style:normal;color:#ffd34d;font-size:13px;margin-top:4px}.chl[aria-pressed=true]{border-color:#ff3b3b}.chl:disabled{opacity:.45;cursor:not-allowed}#next.mis{color:#ffd34d;font-weight:700}#next.mis.bad{color:#ff7a6b}
-html.pro #wallet,html.pro #tabs,html.pro .panel section{display:none}#debt:empty{display:none}#debt{margin:0 0 10px}#debt div{display:flex;justify-content:space-between;font-size:14px}#debt b{color:#ff8a7a}#debt>i{display:block;height:6px;border-radius:3px;background:#2a3342;margin-top:6px;overflow:hidden}#debt u{display:block;height:100%;background:#5fd47a}html.crash .hud,html.crash #btns,html.crash #touch,html.crash #rev,html.crash #redglow{visibility:hidden}html.proend #bAgain,html.proend #res,html.proend #zl{display:none}html.proend #bGar{flex:1;background:var(--red);border-color:var(--red);color:#fff}
+html.pro #wallet,html.pro #tabs,html.pro .panel section{display:none}#debt:empty{display:none}#debt{margin:0 0 10px}#debt div{display:flex;justify-content:space-between;font-size:14px}#debt b{color:#ff8a7a}#debt>i{display:block;height:6px;border-radius:3px;background:#2a3342;margin-top:6px;overflow:hidden}#debt u{display:block;height:100%;background:#5fd47a}#diag{position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 118px);z-index:9;pointer-events:none;font:12px/1.45 monospace;color:#dfe8f5;background:rgba(8,12,20,.72);padding:6px 9px;border-radius:8px}html.crash .hud,html.crash #btns,html.crash #touch,html.crash #rev,html.crash #redglow{visibility:hidden}html.proend #bAgain,html.proend #res,html.proend #zl{display:none}html.proend #bGar{flex:1;background:var(--red);border-color:var(--red);color:#fff}
 .note{font-size:13px;color:var(--mut);margin:0}
 .mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 .mod{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;min-height:44px}
@@ -226,6 +226,7 @@ a.sec{text-decoration:none;display:inline-flex;align-items:center}
   <section data-pane="help" hidden>
    <div class="mods">
     <label class="mod"><input type="checkbox" id="opt-btn"><span><b>Волан с бутони</b><small>На телефона: две стрелки вместо плъзгач.</small></span></label>
+    <label class="mod"><input type="checkbox" id="opt-diag"><span><b>Покажи числата за лаг</b><small>Кадри в секунда и закъснение на звука, горе на екрана.</small></span></label>
     <button class="mod" id="bTut"><span><b>Покажи ми пак как се кара</b><small>Трите съвета ще излязат при следващото качване.</small></span></button>
    </div>
    <div class="mod" style="display:block;cursor:default;margin-top:10px"><b>Истинско радио, докато дрифтиш</b><small>1. Пусни радиото от линковете или от приложението му. 2. Върни се тук и карай. Моторът се чува върху музиката. Пробвай и със Spotify или друга музика от телефона.</small><div class="row" style="margin-top:10px"><a class="sec" href="https://www.radioveronika.bg" target="_blank" rel="noopener">Радио Вероника ↗</a><a class="sec" href="https://www.radioveselina.bg" target="_blank" rel="noopener">Радио Веселина ↗</a></div></div>
@@ -527,6 +528,7 @@ function stS(x){const m=R.lm,f=[0,.29,.6,1];const at=k=>k===3?R.len:(m[k]?m[k].s
  // the monastery sits in the middle of a 180-degree right-hander: start well before it, finish after it, so both stages get the whole bend
  return [x.a===1?s0-220:s0,x.len?Math.min(R.len,s0+x.len):at(x.b)+(x.b===1?95:0)]}
 function stKm(x){const [a,b]=stS(x);return (b-a)/1000}
+$('opt-diag').checked=!!opt.diag;$('opt-diag').addEventListener('change',e=>{opt.diag=e.target.checked;store.set('opt',opt);if(!opt.diag&&PERF.el){PERF.el.remove();PERF.el=null}});
 $('opt-btn').addEventListener('change',e=>{opt.btn=e.target.checked;store.set('opt',opt);document.documentElement.classList.toggle('btnsteer',opt.btn)});
 function fmtT(t){const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')}
 
@@ -564,6 +566,13 @@ const post=window.post=(()=>{const mk=()=>new THREE.WebGLRenderTarget(4,4,{minFi
    quad.material=blur;blur.uniforms.t.value=sRT.texture;blur.uniforms.p.value=b.texture;blur.uniforms.zoom.value=.075*amt;blur.uniforms.keep.value=fresh?0:.32*amt;
    renderer.setRenderTarget(a);renderer.render(qs,qc);quad.material=copy;copy.map=a.texture;renderer.setRenderTarget(null);renderer.render(qs,qc);pi=1-pi;fresh=false}}})();
 addEventListener('resize',resize);resize();
+// PERF: when frames run slow, lower the resolution step by step; if that does not help (battery saver caps the rate), go back up and stop trying
+const PERF={lv:0,ft:16,wt:0,bad:0,lock:false,was:0,worst:0,js:0,el:null,PR:[1.25,1,.8,.68]};
+function perfSet(l){PERF.lv=l;renderer.setPixelRatio(Math.min(devicePixelRatio,PERF.PR[l]));resize();PERF.wt=1.5;PERF.bad=0}
+function perfStep(ms,run){if(ms>400)return;PERF.ft+=(ms-PERF.ft)*.06;PERF.worst=Math.max(PERF.worst*.985,ms);if(opt.diag)perfShow();if(!coarse||!run||PERF.lock)return;const dt=ms/1000;if(PERF.wt>0){PERF.wt-=dt;if(PERF.wt<=0&&PERF.was){if(PERF.ft>PERF.was*.9&&PERF.lv>1){PERF.lock=true;perfSet(0);return}if(PERF.lv>1)PERF.was=0}return}
+ PERF.bad=PERF.ft>22?PERF.bad+dt:Math.max(0,PERF.bad-dt);if(PERF.bad>1.2&&PERF.lv<3){PERF.was=PERF.was||PERF.ft;perfSet(PERF.lv+1)}}
+function perfShow(){const n=performance.now();if(n<(PERF.nx||0))return;PERF.nx=n+400;if(!PERF.el){const e=PERF.el=document.createElement('div');e.id='diag';document.getElementById('app').appendChild(e)}const a=AC?((AC.baseLatency||0)+(AC.outputLatency||0))*1000:0;
+ PERF.el.innerHTML=`${Math.round(1000/PERF.ft)} кадъра/с · най-бавен ${Math.round(PERF.worst)} ms · сметки ${PERF.js.toFixed(1)} ms<br>качество ${PERF.lv+1}/4${PERF.lock?' (заключено)':''} · звук ${AC?Math.round(a)+' ms'+(a>120?' – слушалки?':''):'спрян'}`}
 
 let ZONES=[],customTrack=false;
 const ZN=['Първа любов','Завоят на тъща ти','Чифте кюфте','Калникът на Ники','Прости ми, отче','Камбаната бие','Ракия от манастира','Без застраховка','Голямата баница','Двойна порция','Сервизна книжка','Турбото на Стамат','Пясъчникът','Сол няма','Гумите на дядо','Ниска облачност','Ляво-дясно, батка','Кафе за из път','Липсващата мантинела','Мамините нерви','Паркингът гледа','Царският завой'];
@@ -1242,7 +1251,7 @@ process(I,O,P){const o=O[0][0],sr=sampleRate,g=(a,n)=>a.length>1?a[n]:a[0];
 registerProcessor('diesel',D);`;
 // Diesel engine synth: firing-rate clatter (injector knock), distorted exhaust rumble, raspy straight
 // pipe with DPF off, turbo whistle that spools with boost, blow-off on lift and upshift, crackle on decel.
-function audioInit(){if(AC||!sndOn)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const A=AC;
+function audioInit(){if(AC||!sndOn)return;try{AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});const A=AC;
  const out=A.createDynamicsCompressor();out.threshold.value=-16;out.ratio.value=5;const master=A.createGain();master.gain.value=1.5;out.connect(master);master.connect(A.destination);
  const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const noise=()=>{const q=A.createBufferSource();q.buffer=nb;q.loop=true;q.start();return q};
@@ -1327,6 +1336,8 @@ function revIt(){if(state.run)return;if(!sndOn){pop('Звукът е спрян'
   me.t+=dt;const t=me.t,th=t>.5&&t<.75||t>1.25&&t<1.55||t>2.2&&t<3.9?1:0;c.thr+=(th-c.thr)*Math.min(1,dt*18);c.thrOn=c.thr>.05;c.rpm+=((th?t>2.2?5200:4600:850)-c.rpm)*Math.min(1,dt*(th?t>2.2?1.7:3.4:2.1));
   if(c.rpm>4400&&th){c.limT+=dt;const ph=(c.limT*(C.petrol?13:10.5))%1;c.rpm=4500-230*ph;c.cut=ph<.32}else c.cut=false;
   if(C.m.k24)vtCam(c,dt);pbStep(dt,c);engineSound(dt,c,false);if(mesh.flash)mesh.flash.material.opacity=Math.max(0,mesh.flash.material.opacity-dt*14);if(t<5.6)requestAnimationFrame(f);else{REV=null;hush()}};requestAnimationFrame(f)}
+AudioParam.prototype.tgt=function(v,t,k){const l=this._l;if(l!==undefined&&Math.abs(v-l)<=Math.abs(l)*.006+1e-5&&(this._k=(this._k||0)+1)<18)return;this._l=v;this._k=0;
+ if((this._n=(this._n||0)+1)>90){this._n=0;try{const q=this.value;this.cancelScheduledValues(0);this.setValueAtTime(q,t)}catch(e){}}this.setTargetAtTime(v,t,k)};
 function engineSound(dt,c,sliding){const E=eng,t=AC.currentTime,P=C.sp,cyl=P.cyl,ff=Math.max(8,c.rpm*(P.rv||1)/60*cyl/2),th=c.thrOn?c.thr:0,dpf=C.m.dpf,st1=C.m.stage1||C.m.turbo||C.m.bigt,vt=C.m.k24?c.vt||0:0;
  const tgt=th>.3&&!P.na&&!P.ev?clamp((c.rpm-1300)/1500,0,1)*(st1?1.2:1):0,ar=P.rv?850+Math.max(0,c.rpm-900)*P.rv:c.rpm;E.boost+=(tgt-E.boost)*Math.min(1,dt*(tgt>E.boost?P.lag?1.8:4:5));E.bovT-=dt;
  if(P.ev)E.boost=0;if(!P.ev&&(st1||dpf)&&E.thrPrev>.55&&th<.2&&E.boost>.2&&E.bovT<=0){bov(Math.min(1,E.boost+.3),st1||dpf);E.bovT=.5}
@@ -1334,40 +1345,40 @@ function engineSound(dt,c,sliding){const E=eng,t=AC.currentTime,P=C.sp,cyl=P.cyl
  if(E.wk&&E.prof!==P){E.prof=P;E.wk.port.postMessage({r1:P.r1,r2:P.r2,tau:P.tau,un:P.un,pet:P.pet,v8:P.v8,sub:P.sub});E.dly.delayTime.value=1/P.pipe;E.fb.gain.value=P.fb;E.boom.frequency.value=P.boom[0]||70;E.cbp.frequency.value=P.cf;E.cbp.Q.value=4;E.boom.frequency.value=P.boom[0]||70}
  // shift choreography: cut, BOV (above), clunk, then the boost swells back
  if(c.gear!==E.gearS){if(E.gearS>0&&c.gear>0){E.shT=c.gear>E.gearS?.2:.12;oneShot(E.CB,.35,c.gear>E.gearS?1:1.15,t+E.shT,1400)}E.gearS=c.gear}E.shT-=dt;const shifting=E.shT>0;
- E.fire.frequency.setTargetAtTime(ff,t,.02);E.rum.frequency.setTargetAtTime(ff,t,.02);E.sub.frequency.setTargetAtTime(ff/2,t,.02);
- if(E.wk){const q=E.wk.parameters;q.get('rpm').setTargetAtTime(ar+(c.rpm<1150?Math.sin(t*2.3)*32+Math.sin(t*.85)*26+(P.lope?Math.sin(t*9.5)*70+Math.sin(t*5.3)*55:0):0),t,.03);q.get('load').setTargetAtTime(c.cut||shifting?0:th,t,c.cut||E.wasCut||shifting?.004:.05);if(c.cut&&!E.wasCut&&!P.ev&&(dpf||st1))crackle(dpf?.09:.05+.05*Math.min(1,P.pop));E.wasCut=c.cut;q.get('rasp').setTargetAtTime(dpf?1:Math.max(P.rasp||0,.3*vt),t,.1);q.get('cyl').value=cyl;
-  E.wg.gain.setTargetAtTime((dpf?.26:.19)*(P.vol||1)*(.62+.38*(shifting?0:th))*(C.m.k24?.86+.28*vt:1),t,.05);E.tl.frequency.setTargetAtTime(P.muf*(C.m.k24?.9+.75*vt:1)*(dpf?1.25:1)*(st1?1.1:1)*(P.pet?.65+.55*th+(ar-850)/9000:1),t,.07);
+ E.fire.frequency.tgt(ff,t,.02);E.rum.frequency.tgt(ff,t,.02);E.sub.frequency.tgt(ff/2,t,.02);
+ if(E.wk){const q=E.wk.parameters;q.get('rpm').tgt(ar+(c.rpm<1150?Math.sin(t*2.3)*32+Math.sin(t*.85)*26+(P.lope?Math.sin(t*9.5)*70+Math.sin(t*5.3)*55:0):0),t,.03);q.get('load').tgt(c.cut||shifting?0:th,t,c.cut||E.wasCut||shifting?.004:.05);if(c.cut&&!E.wasCut&&!P.ev&&(dpf||st1))crackle(dpf?.09:.05+.05*Math.min(1,P.pop));E.wasCut=c.cut;q.get('rasp').tgt(dpf?1:Math.max(P.rasp||0,.3*vt),t,.1);q.get('cyl').value=cyl;
+  E.wg.gain.tgt((dpf?.26:.19)*(P.vol||1)*(.62+.38*(shifting?0:th))*(C.m.k24?.86+.28*vt:1),t,.05);E.tl.frequency.tgt(P.muf*(C.m.k24?.9+.75*vt:1)*(dpf?1.25:1)*(st1?1.1:1)*(P.pet?.65+.55*th+(ar-850)/9000:1),t,.07);
   // volume curve measured per engine (LV), so each one gets louder with revs whatever its pipe resonance does
-  E.gb.frequency.setTargetAtTime(((P.gf||500)*(1-vt)+Math.max(900,P.gf||0)*vt)*(.8+.4*clamp((c.rpm-900)/3600,0,1)),t,.08);E.gg.gain.setTargetAtTime(((P.grit||0)+.65*vt)*(.35+.65*th),t,.05);
-  {const L=LV[(C.m.exb?'b_':'')+(C.snd||C.id)]||LV.a4,x=clamp((c.rpm-900)/450,0,7.999),k=x|0;E.lvl.gain.setTargetAtTime(L[k]+(L[k+1]-L[k])*(x-k),t,.05)}
-  E.boom.gain.setTargetAtTime(P.boom[2]*Math.exp(-(((c.rpm-P.boom[1])/380)**2))*(.5+.5*th),t,.06);
+  E.gb.frequency.tgt(((P.gf||500)*(1-vt)+Math.max(900,P.gf||0)*vt)*(.8+.4*clamp((c.rpm-900)/3600,0,1)),t,.08);E.gg.gain.tgt(((P.grit||0)+.65*vt)*(.35+.65*th),t,.05);
+  {const L=LV[(C.m.exb?'b_':'')+(C.snd||C.id)]||LV.a4,x=clamp((c.rpm-900)/450,0,7.999),k=x|0;E.lvl.gain.tgt(L[k]+(L[k+1]-L[k])*(x-k),t,.05)}
+  E.boom.gain.tgt(P.boom[2]*Math.exp(-(((c.rpm-P.boom[1])/380)**2))*(.5+.5*th),t,.06);
   // injector clatter: strongest at idle and off throttle, metallic tick per injection
-  const idl=clamp(1-(c.rpm-850)/1300,0,1);E.cg.gain.setTargetAtTime(P.clat*(dpf?1.2:1)*(.35+.65*Math.max(idl,1-th)),t,.05);
-  E.eg.gain.setTargetAtTime(.03*(1-th)*clamp((c.rpm-1200)/1500,0,1),t,.08);E.elp.frequency.setTargetAtTime(420,t,.1);E.rg.gain.setTargetAtTime(0,t,.05)}else{
- const loud=dpf?1.7:1;E.rg.gain.setTargetAtTime(.055*(.35+th*.65)*loud,t,.04);E.rlp.frequency.setTargetAtTime(220+th*480+(dpf?350:0)+c.rpm*.05,t,.05);
- E.cg.gain.setTargetAtTime((.045+.06*(1-Math.min(1,c.rpm/3200)))*(.6+th*.5),t,.04);
- E.eg.gain.setTargetAtTime((dpf?.13:.035)*(.3+th*.9),t,.04);E.elp.frequency.setTargetAtTime(dpf?1100+th*900:550,t,.05)}
- E.tw.frequency.setTargetAtTime(1400+E.boost*3000,t,.05);E.tw2.frequency.setTargetAtTime(1900+E.boost*4100,t,.05);E.twg.gain.setTargetAtTime(E.boost*E.boost*(st1?.012:.005)*P.whi,t,.05);
- const spool=Math.max(0,tgt-E.boost);E.whb.frequency.setTargetAtTime(700+E.boost*2600,t,.06);E.whg.gain.setTargetAtTime(P.who*(E.boost*E.boost*.05+spool*.06*th)*(st1?1.3:1),t,.06);
+  const idl=clamp(1-(c.rpm-850)/1300,0,1);E.cg.gain.tgt(P.clat*(dpf?1.2:1)*(.35+.65*Math.max(idl,1-th)),t,.05);
+  E.eg.gain.tgt(.03*(1-th)*clamp((c.rpm-1200)/1500,0,1),t,.08);E.elp.frequency.tgt(420,t,.1);E.rg.gain.tgt(0,t,.05)}else{
+ const loud=dpf?1.7:1;E.rg.gain.tgt(.055*(.35+th*.65)*loud,t,.04);E.rlp.frequency.tgt(220+th*480+(dpf?350:0)+c.rpm*.05,t,.05);
+ E.cg.gain.tgt((.045+.06*(1-Math.min(1,c.rpm/3200)))*(.6+th*.5),t,.04);
+ E.eg.gain.tgt((dpf?.13:.035)*(.3+th*.9),t,.04);E.elp.frequency.tgt(dpf?1100+th*900:550,t,.05)}
+ E.tw.frequency.tgt(1400+E.boost*3000,t,.05);E.tw2.frequency.tgt(1900+E.boost*4100,t,.05);E.twg.gain.tgt(E.boost*E.boost*(st1?.012:.005)*P.whi,t,.05);
+ const spool=Math.max(0,tgt-E.boost);E.whb.frequency.tgt(700+E.boost*2600,t,.06);E.whg.gain.tgt(P.who*(E.boost*E.boost*.05+spool*.06*th)*(st1?1.3:1),t,.06);
  if(th>.6&&(E.thLo||0)>.25&&c.rpm>1400){nzShot(500,1800,1.1,.12*P.who,.22);E.thLo=0}E.thLo=th<.2?Math.min(1,(E.thLo||0)+dt*2):Math.max(0,(E.thLo||0)-dt*.5);
  if(P.suck&&th>.6&&(E.sk||0)<.2)nzShot(260,620,.9,.2,.3,0,'bandpass');E.sk=th;
  // petrol overrun: burble and pops for a second after lifting off at revs
  if(P.pop){if((E.pth||0)>.5&&th<.2&&c.rpm>2400)E.ovr=.5+P.pop*.7;E.pth=th;if(E.ovr>0){E.ovr-=dt;if(th>.3)E.ovr=0;else if(Math.random()<dt*(5+13*P.pop))crackle((.03+.05*Math.random())*(.5+P.pop*.7))}}else{E.pth=0;E.ovr=0}
- if(P.ev){E.wk&&E.wk.parameters.get('load').setTargetAtTime(0,t,.05);for(const k of['wg','cg','eg','rg','boom','whg','twg','wgh'])E[k]&&E[k].gain.setTargetAtTime(0,t,.05);E.shT=0;
+ if(P.ev){E.wk&&E.wk.parameters.get('load').tgt(0,t,.05);for(const k of['wg','cg','eg','rg','boom','whg','twg','wgh'])E[k]&&E[k].gain.tgt(0,t,.05);E.shT=0;
   if(!E.evo){const o=AC.createOscillator(),o2=AC.createOscillator(),gg=AC.createGain(),g2=AC.createGain(),bp=AC.createBiquadFilter();o.type='sawtooth';o2.type='sine';bp.type='lowpass';bp.Q.value=.7;g2.gain.value=1.1;o.connect(bp);bp.connect(gg);o2.connect(g2);g2.connect(gg);gg.gain.value=0;gg.connect(E.out||AC.destination);o.start();o2.start();E.evo={o,o2,gg,bp}}
-  const sp=Math.abs(c.vf||0),f=62+sp*3.6+th*26*(1-clamp(sp/9,0,1));E.evo.o.frequency.setTargetAtTime(f,t,.06);E.evo.o2.frequency.setTargetAtTime(f*1.504,t,.06);E.evo.bp.frequency.setTargetAtTime(150+f*1.1+th*170,t,.06);E.evo.gg.gain.setTargetAtTime((.05+.13*th)*clamp(sp/5,.25+.5*th,1),t,.08)}
- else if(E.evo)E.evo.gg.gain.setTargetAtTime(0,t,.05);
+  const sp=Math.abs(c.vf||0),f=62+sp*3.6+th*26*(1-clamp(sp/9,0,1));E.evo.o.frequency.tgt(f,t,.06);E.evo.o2.frequency.tgt(f*1.504,t,.06);E.evo.bp.frequency.tgt(150+f*1.1+th*170,t,.06);E.evo.gg.gain.tgt((.05+.13*th)*clamp(sp/5,.25+.5*th,1),t,.08)}
+ else if(E.evo)E.evo.gg.gain.tgt(0,t,.05);
  // gearbox whine (louder off throttle) and the SUV's timing chain
- const gf=Math.abs(c.vf||0)*(c.gear>0?[0,9.5,6.1,4.4,3.4,2.8,2.4][c.gear]:9)*5+45;E.gw.frequency.setTargetAtTime(gf,t,.05);E.gwb.frequency.setTargetAtTime(gf,t,.05);E.gwg.gain.setTargetAtTime(P.gear*.007*clamp(c.spd/12,0,1)*(1-.6*th),t,.08);
- E.ch.frequency.setTargetAtTime(c.rpm/60*26,t,.05);E.chg.gain.setTargetAtTime(P.chain*.0012*(.5+.5*clamp(c.rpm/3000,0,1)),t,.1);
+ const gf=Math.abs(c.vf||0)*(c.gear>0?[0,9.5,6.1,4.4,3.4,2.8,2.4][c.gear]:9)*5+45;E.gw.frequency.tgt(gf,t,.05);E.gwb.frequency.tgt(gf,t,.05);E.gwg.gain.tgt(P.gear*.007*clamp(c.spd/12,0,1)*(1-.6*th),t,.08);
+ E.ch.frequency.tgt(c.rpm/60*26,t,.05);E.chg.gain.tgt(P.chain*.0012*(.5+.5*clamp(c.rpm/3000,0,1)),t,.1);
  // tyres on packed snow over cobbles: crunch, low road rumble, cobble knocks, slide scrub, weld chirp
- const v=c.spd;E.crb.frequency.setTargetAtTime(350+v*22,t,.1);E.crg.gain.setTargetAtTime(Math.min(1,v/14)*.035*(.55+.9*Math.random()),t,.012);
- E.lrg.gain.setTargetAtTime(Math.min(1,v/25)*.11,t,.1);
+ const v=c.spd;E.crb.frequency.tgt(350+v*22,t,.1);E.crg.gain.tgt(Math.min(1,v/14)*.035*(.55+.9*Math.random()),t,.012);
+ E.lrg.gain.tgt(Math.min(1,v/25)*.11,t,.1);
  E.cobT-=dt*v/.55;while(E.cobT<0&&v>1.5){E.cobT+=.4+Math.random()*1.4;if(Math.random()<.55)oneShot(E.TB,Math.min(.5,.08+v*.012)*(.5+Math.random()*.7),.75+Math.random()*.6,t+Math.random()*.02,900)}if(v<=1.5)E.cobT=0;
- const sl=Math.abs(c.alR||0);E.nf.frequency.setTargetAtTime(450+Math.min(1.2,sl)*1300+v*8,t,.05);E.nf.Q.value=1.1;
+ const sl=Math.abs(c.alR||0);E.nf.frequency.tgt(450+Math.min(1.2,sl)*1300+v*8,t,.05);E.nf.Q.value=1.1;
  E.chirpT-=dt;if(C.m.weld&&v>1&&v<10&&Math.abs(c.w)>.45&&E.chirpT<=0){E.chirpT=.09+Math.random()*.08;nzShot(2100,1500,4,.12,.05)}
  E.bankT-=dt;
- E.hs.gain.setTargetAtTime(sliding&&c.spd>3?(.025+Math.min(1,sl)*.06)*Math.min(1,c.spd/12)*(.7+.6*Math.random()):0,t,.03);E.wgh.gain.setTargetAtTime(th>.5&&E.boost>.7&&P.who?(E.boost-.7)*(st1?.12:.07):0,t,.08);
+ E.hs.gain.tgt(sliding&&c.spd>3?(.025+Math.min(1,sl)*.06)*Math.min(1,c.spd/12)*(.7+.6*Math.random()):0,t,.03);E.wgh.gain.tgt(th>.5&&E.boost>.7&&P.who?(E.boost-.7)*(st1?.12:.07):0,t,.08);
  }
 /* ---------- radio: two original songs, fully arranged and synthesized live (no samples, no lyrics) ---------- */
 const STATIONS=[['off','Музиката на играта е спряна'],['kyu','Радио „Чалга FM“'],['trap','Радио „Трап от квартала“']];
@@ -1892,7 +1903,7 @@ function shotGrab(){const c=car,M=mesh;if(!M||!M.g)return;if(!PHOTO.rt)photoInit
  spray.update(.0001,1.5);
  // panning shutter: move the car back along its path, the lens follows it
  M.g.traverse(o=>o.layers.enable(1));const pk=(PHOTO.H/Math.max(1,renderer.domElement.height))*Math.tan(cam.fov*Math.PI/360)/Math.tan(cm.fov*Math.PI/360),k0=[spray.mat.uniforms.k.value,smoke.mat.uniforms.k.value];spray.mat.uniforms.k.value*=pk;smoke.mat.uniforms.k.value*=pk;
- const N=coarse?5:8,sh=.07,g0=M.g.position.clone(),prevT=renderer.getRenderTarget(),ac=renderer.autoClear,cc0=new THREE.Color();renderer.getClearColor(cc0);const ca0=renderer.getClearAlpha();PHOTO.q.material.opacity=1/N;
+ const N=coarse?PERF.lv>0?1:2:8,sh=.07,g0=M.g.position.clone(),prevT=renderer.getRenderTarget(),ac=renderer.autoClear,cc0=new THREE.Color();renderer.getClearColor(cc0);const ca0=renderer.getClearAlpha();PHOTO.q.material.opacity=1/N;
  try{renderer.setRenderTarget(PHOTO.acc);renderer.setClearColor(0,1);renderer.clear();
   M.g.visible=false;for(let k=0;k<N;k++){const t=(k/(N-1)-.5)*sh;M.g.position.set(g0.x-c.vx*t,g0.y,g0.z-c.vz*t);cm.lookAt(M.g.position.x,M.g.position.y+.55,M.g.position.z);cm.rotateZ(tilt);
    renderer.autoClear=true;renderer.setRenderTarget(PHOTO.rt);renderer.render(scene,cm);renderer.autoClear=false;renderer.setRenderTarget(PHOTO.acc);renderer.render(PHOTO.qs,PHOTO.qc)}
@@ -1903,7 +1914,7 @@ function shotGrab(){const c=car,M=mesh;if(!M||!M.g)return;if(!PHOTO.rt)photoInit
 function shotRead(){if(!SHOT.fresh||!PHOTO.acc)return;SHOT.fresh=0;const W=PHOTO.W,Hh=PHOTO.H;if(!PHOTO.buf)PHOTO.buf=new Uint8Array(W*Hh*4);if(!SHOT.cv){SHOT.cv=document.createElement('canvas');SHOT.cv.width=W;SHOT.cv.height=Hh}
  renderer.readRenderTargetPixels(PHOTO.acc,0,0,W,Hh,PHOTO.buf);const g=SHOT.cv.getContext('2d'),im=g.createImageData(W,Hh),B=PHOTO.buf,D=im.data;for(let y=0;y<Hh;y++){const s0=(Hh-1-y)*W*4;D.set(B.subarray(s0,s0+W*4),y*W*4)}for(let q=3;q<D.length;q+=4)D[q]=255;g.putImageData(im,0,0)}
 function shotCheck(ang,drifting){const c=car;if(!drifting||c.spd<8||ang<25)return;const v=Math.min(ang,75)*c.spd*(1+c.mult*.25)*(c.near?1.3:1);
- if(v>SHOT.best*1.04&&c.t-SHOT.t>1.2){SHOT.best=v;SHOT.t=c.t;SHOT.want=1;SHOT.pend={ang:Math.round(ang),kmh:Math.round(c.spd*3.6),mult:c.mult,km:((c.maxS-c.s0)/1000).toFixed(1)}}}
+ if(v>SHOT.best*(coarse?1.3:1.04)&&c.t-SHOT.t>(coarse?6:1.2)&&!(PERF.lv>1&&SHOT.best)){SHOT.best=v;SHOT.t=c.t;SHOT.want=1;SHOT.pend={ang:Math.round(ang),kmh:Math.round(c.spd*3.6),mult:c.mult,km:((c.maxS-c.s0)/1000).toFixed(1)}}}
 function cardTitle(c){const h=c.hits,cid=C.id;
  return cid==='civic'?(C.m.k24?'В талона пише 1.4':'VTEC така и не дойде'):cid==='a3'&&c.score>4000?'Haldex-ът не спа':cid==='mx5'?'Сняг в купето, усмивка на лицето':cid==='sti'?'Комшиите се обадиха на 112':cid==='yaris'?'Жена ти още мисли, че е Ярис':cid==='niva'?'Баба ще се гордее':cid==='w124'?'Нямам да ти върна от 50':cid==='e39'||cid==='w210'?'Пари от баща ти':C.m&&C.m.inj?'Пристанището те търси':cid==='passat'&&h?'480 000 км, реални':cid==='spark'&&h>=3?'Тийнейджър под наем':cid==='spark'?'0.39 на минута, безценно':cid==='lada'&&c.bestAng>60?'Дядо ще се гордее':cid==='lada'?'Карбураторът оцеля':cid==='suv'&&!h?'Мама не разбра нищо':cid==='suv'?'Мама ще разбере':c.busHits?'Шофьорът на 66 те помни':c.score>40000?'Легендата на Драгалевци':c.bestAng>80?'Напречно като рафт':h>=5?'Бронята е за украса':c.score>15000?'Точка да припадаш':'Дрифтуе мрифтуе'}
 function shareCard(c){try{shotRead()}catch(e){}if(!SHOT.cv||!SHOT.info)return null;const W=1080,Hh=1920,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const g=cv.getContext('2d'),im=SHOT.cv,I=SHOT.info;
@@ -1994,11 +2005,11 @@ let hudN=0;function hud(){const c=car,vtL=!!C.m.k24&&c.vt>.5,run=(c.maxS-c.s0)/1
 
 /* ---------- loop ---------- */
 let last=performance.now(),acc=0;
-function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;
+function frame(now){requestAnimationFrame(frame);const ms=now-last,j0=performance.now();let dt=Math.min(.1,ms/1000);last=now;perfStep(ms,state.run&&!state.paused);
  if(state.run&&!state.paused){acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120}trafStep(dt);misStep(dt);if(!car.cr){car.t+=dt;scoring(dt);tutStep(dt)}hud()}
  if(car)visuals(state.run&&!state.paused?dt:0);if(popT>0){popT-=dt;if(popT<=0)$('pop').classList.remove('on')}
  if(!state.run&&car){const t=now*.0002,sm=true;cam.position.set(car.x+Math.sin(t)*(sm?8:6.5),car.y+1.9,car.z+Math.cos(t)*(sm?8:6.5));cam.lookAt(car.x,car.y-2.5,car.z)}
- cullChunks();post.render(state.run&&!state.paused&&car?clamp((car.spd-11)/34,0,1):0);if(SHOT.want){SHOT.want=0;shotGrab()}}
+ cullChunks();post.render(state.run&&!state.paused&&car?clamp((car.spd-11)/34,0,1):0);if(SHOT.want){SHOT.want=0;shotGrab()}PERF.js+=(performance.now()-j0-PERF.js)*.05}
 
 const TUT={on:!store.get('tut',career.ch>0?1:0),i:0,t:0,w:0,st:false};
 const TIPS=coarse?['Дръж „Газ“ и плъзгай волана вляво-вдясно','Влез в завоя и цъкни „Ръчна“, докато завиваш','Задницата излезе ли, дръж газта и върни волана. Колкото по-дълго, толкова повече точки']
