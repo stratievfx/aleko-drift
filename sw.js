@@ -1,5 +1,5 @@
 // newest version when online, last saved one when there is no signal up on the mountain
-const V='aleko-adc5d8c6',F=['./', 'three.min.js', 'manifest.webmanifest', 'icon-192.png', 'fonts/rubik-cyrillic.woff2', 'fonts/rubik-latin.woff2', 'fonts/russo-one-cyrillic.woff2', 'fonts/russo-one-latin.woff2'];
+const V='aleko-b4a69df2',F=['./', 'three.min.js', 'manifest.webmanifest', 'icon-192.png', 'fonts/rubik-cyrillic.woff2', 'fonts/rubik-latin.woff2', 'fonts/russo-one-cyrillic.woff2', 'fonts/russo-one-latin.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('aleko-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;

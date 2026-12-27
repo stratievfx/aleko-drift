@@ -1691,7 +1691,7 @@ function arcadeStep(dt){const c=car,gp=pad(),Q=C.ch;if(c.cr){crashStep(dt);retur
  if(c.limT>(c.limMax||1)&&c.gear<6&&c.shift<=0&&wrpm*GR[c.gear]*FD>1700){c.gear++;c.shift=.3;c.kick=.25;c.wsp*=.5;c.limT=0;c.limMax=.8+Math.random()*.8}
  c.spin=drift&&on?.15:0;c.alR=b;c.steer=clamp(b*.9+c.u*.42,-.7,.7);
  c.lat=L2.lat;c.y=L2.el;c.pitch+=(Math.atan(L2.gr*(nfx*L2.tx+nfz*L2.tz))-c.pitch)*Math.min(1,dt*6);c.roll+=(clamp(-c.w*spd*.006,-.07,.07)-c.roll)*Math.min(1,dt*5);
- c.vf=vf;c.vl=vl;c.spd=spd;c.handOn=hand;c.thrOn=on;c.near=Math.abs(L2.lat)>lim-1.1;
+ c.sN=L2.s;c.vf=vf;c.vl=vl;c.spd=spd;c.handOn=hand;c.thrOn=on;c.near=Math.abs(L2.lat)>lim-1.1;
  if(L2.s>=Math.min(endS,R.len-14)&&state.run){if(career.pro)crashGo();else finish()}}
 // end of the prologue: black ice, half a spin, the snowbank. The controls are dead from here on.
 function crashGo(){const c=car;tutHide();document.documentElement.classList.add('crash');$('zone').hidden=true;trafClear();if(c.combo>0){c.score+=Math.round(c.combo*c.mult);c.combo=0}c.cr={t:0,sd:(c.lat||0)>=0?1:-1,hit:0,v:clamp(c.spd,13,24),h0:c.h};$('combo').textContent='';pop('ЛЕД!','');if(eng&&sndOn&&AC)nzShot(900,300,.8,.3,1)}
@@ -1788,39 +1788,71 @@ function rivalCar(id){if(RIV[id])return RIV[id];const q=CARS.find(k=>k.id===id),
  m.g.add(glowPts([[-Q.lx,Q.ly,zf],[Q.lx,Q.ly,zf]],0xf2f6ff,2.4));m.g.add(glowPts([[-Q.tx,Q.ty,zf-q.len-.12],[Q.tx,Q.ty,zf-q.len-.12]],0xff1a2a,1.1));
  // soot or snow settles on everything that belongs to this car alone (shared black and chrome parts are left as they are)
  const shared=new Set(Object.values(matCache)),mt=new Set();m.g.traverse(o=>{if(o.isMesh)for(const w of[].concat(o.material))if(w&&w.color&&!shared.has(w))mt.add(w)});const L=[...mt].map(w=>[w,w.color.clone(),w.emissive?w.emissive.clone():null]);
- return RIV[id]={g:m.g,L:q.len,W:q.w,wheels:m.wheels,dirt(f,soot){const k=new THREE.Color(soot?0x0b0b0c:0xc9d4e6),e=new THREE.Color(soot?0x040404:0x5a6474);for(const [w,a,b] of L){w.color.copy(a).lerp(k,f*.92);if(b)w.emissive.copy(b).lerp(e,f*.92)}}}}
+ return RIV[id]={g:m.g,L:q.len,W:q.w,wheels:m.wheels,body:m.body,dirt(f,soot){const k=new THREE.Color(soot?0x0b0b0c:0xc9d4e6),e=new THREE.Color(soot?0x040404:0x5a6474);for(const [w,a,b] of L){w.color.copy(a).lerp(k,f*.92);if(b)w.emissive.copy(b).lerp(e,f*.92)}}}}
 function deepMesh(x){if(DEEP&&DEEP.R===R){scene.add(DEEP.m);return}const p=[],col=[],ix=[],s0=R.len-x.deep,N=10;let i=0;for(let q=s0-10;q<R.len-1;q+=2.5,i++){const P=atS(q),lx=P.tz,lz=-P.tx,u=rutAt(q),d=clamp((q-s0)/60,0,1),n=Math.sin(q*1.7)*.02;
    const X=[-HALF-.9,u-1.2,u-.98,u-.5,u-.28,u+.28,u+.5,u+.98,u+1.2,HALF+.9],Y=[.24,.27+n,.06,.06,.17,.17,.06,.06,.27-n,.24],B=[.95,1,.5,.46,.82,.82,.46,.5,1,.95];
    for(let k=0;k<N;k++){p.push(P.x+lx*X[k],P.el+.03+Y[k]*d-(1-d)*.12,P.z+lz*X[k]);const b=B[k]*(.96+.04*Math.sin(q*.9+k));col.push(b*.84,b*.9,b)}
    if(i)for(let k=0;k<N-1;k++){const a=(i-1)*N+k,b=i*N+k;ix.push(a,b,a+1,b,b+1,a+1)}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);
  DEEP={R,m:new THREE.Mesh(g,lit(new THREE.MeshBasicMaterial({vertexColors:true,color:NIGHT.bank,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-5})))};DEEP.m.frustumCulled=false;scene.add(DEEP.m)}
-function misSetup(){MIS=null;if(DEEP)scene.remove(DEEP.m);const x=chal;if(!x||customTrack)return;const c=car,M=MIS={x,t:x.t,win:false,lost:false,fill:0,ph:0,pv:12};
+function misSetup(){MIS=null;if(DEEP)scene.remove(DEEP.m);const x=chal;if(!x||customTrack)return;const c=car,M=MIS={x,t:x.t,win:false,lost:false,fill:0,ph:0,r:.7,slow:0};
  if(x.t==='bus'){M.lm=R.lm[1].s;trafSpawn('bus',1,c.s0+x.gap+clamp((C.power/C.kg-85)*7,0,500));const b=M.o=TRF[TRF.length-1];b.keep=true;b.v=b.v0=x.v;b.ai=()=>M.win&&c.maxS>b.s+30?(b.keep=false,8):Math.min(x.v,Math.sqrt(9/Math.max(.02,Math.abs(turnAt(b.s))/9)))}
  if(x.t==='snow'){deepMesh(x);
   // cars that did not make it, on whichever side the ruts leave free
   [260,520,760,1010,1260].forEach((d,i)=>{const q=R.len-x.deep+d;trafSpawn('car',i%3===1?-1:1,q);const t=TRF[TRF.length-1];t.keep=true;t.v=t.v0=0;t.lat=(rutAt(q)>0?-1:1)*2.75;t.slip=(i%2?1:-1)*(.25+.12*i%.4)})}
- if(x.t==='duel'){const m=rivalCar(x.car);m.dirt(0,true);scene.add(m.g);const t=M.o={kind:'riv',dir:1,s:Math.max(3,c.s0-22),v:0,v0:20,m,lat:-1.8,latT:-1.8,stopT:0,honkT:0,hitT:0,passed:true,keep:true,slip:0};TRF.push(t);t.ai=dt=>rivalAi(dt,M,t,c)}}
-// the rival: catches up and passes at the start, lifts in the corners so it can be passed there, then sits behind in whatever you throw at it
-function rivalAi(dt,M,t,c){const g=c.maxS-t.s,tn=turnAt(t.s+4),cap=Math.sqrt(6.2*M.x.k/Math.max(.012,Math.abs(tn)/9)),near=Math.abs(g)<13;M.pv+=(c.spd-M.pv)*Math.min(1,dt/5);
- t.slip+=((t.v>8?clamp(tn*1.5,-.6,.6):0)-t.slip)*Math.min(1,dt*4);let tv=0;
- if(M.ph===0){// waits at the start, then comes past
-  if(c.maxS<c.s0+70)return 0;t.latT=near||g<30?(c.lat>0?-2.65:2.65):-1.2;tv=Math.max(15,c.spd+9);t.v=Math.max(t.v,Math.min(tv,t.v+dt*9));
-  if(g<26&&!M.hk){M.hk=1;if(eng&&sndOn&&AC)honk(false);pop('В огледалото: '+M.x.who,'мига с дълги')}
-  if(g<-20){M.ph=1;pop(M.x.who+' те изпревари!','мини го по завоите')}}
- else if(M.ph===1){const a=-g;tv=M.pv*(a>60?.78:a>30?.94:.9)*Math.sqrt(M.x.k);tv=Math.min(Math.max(a>120?4:9,tv),cap);if(a<16)t.latT=c.lat>=0?-2.3:2.3;else t.latT=clamp(tn*3,-1.4,1.4);
-  if(g>5){M.ph=2;M.slow=0;pop(fresh(['Мина го! Сега го засипи','Отпред си! Дай му да се разбере','Сега е ред на Ники да гледа']),C.ev||C.petrol?'дрифтът му хвърля сняг в стъклото':'газ за сажди, дрифт за сняг')}}
- else if(M.ph===2){t.latT=clamp(c.lat||0,-2.2,2.2);tv=clamp(c.spd+(g-10)*.6,0,g>35?48:Math.max(cap*1.35,c.spd));if(g<6.5)tv=Math.min(tv,c.spd*.75);
-  M.slow=c.spd<4.5&&g<20?(M.slow||0)+dt:0;if(M.slow>1.4||g<-3){if(g<-20){M.ph=1;pop(M.x.who+' пак мина','не спирай пред него')}else{t.latT=c.lat>0?-2.65:2.65;tv=15}}
-  if(g>3&&g<30){const th=c.thrOn?c.thr:0,sl=Math.abs(c.alR||0)>.18&&c.spd>5?1:0,ds=!(C.ev||C.petrol);M.fill+=dt*(ds?.016*th+.08*th*(c.soot||0)+sl*.05:.012*th+sl*.085)/M.x.k;
+ if(x.t==='duel'){const m=rivalCar(x.car);m.dirt(0,true);scene.add(m.g);const t=M.o={kind:'riv',dir:1,s:Math.max(3,c.s0-34),v:24,v0:20,m,lat:2,vl:0,dr:0,stopT:0,honkT:0,hitT:0,passed:true,keep:true,slip:0};TRF.push(t);t.ai=dt=>rivalAi(dt,M,t,c)}}
+// The rival drives, he is not on rails: a racing line through the bends, braking before them, real acceleration, and he looks at
+// the other cars. raceLine: offsets that straighten the road as far as its width allows, then a speed for every metre of it.
+const RL_D=2;
+function raceLine(s0,s1){const n=Math.ceil((s1-s0)/RL_D)+1,P=[],o=new Float32Array(n),X=new Float32Array(n),Z=new Float32Array(n),W=2.15;for(let i=0;i<n;i++){const a=atS(s0+i*RL_D);P.push(a);X[i]=a.x;Z[i]=a.z}
+ for(const k of[16,8,4,2,1])for(let it=0;it<70;it++)for(let i=k;i<n-k;i++){const a=P[i],lx=a.tz,lz=-a.tx,d=((X[i-k]+X[i+k])/2-X[i])*lx+((Z[i-k]+Z[i+k])/2-Z[i])*lz;const v=clamp(o[i]+d*.8,-W,W);X[i]=a.x+lx*v;Z[i]=a.z+lz*v;o[i]=v}
+ const k=new Float32Array(n),v=new Float32Array(n),K=3;for(let i=K;i<n-K;i++){const a=Math.atan2(X[i]-X[i-K],Z[i]-Z[i-K]),b=Math.atan2(X[i+K]-X[i],Z[i+K]-Z[i]);k[i]=wrap(b-a)/(K*RL_D)}
+ const q=k.slice();for(let i=2;i<n-2;i++)k[i]=(q[i-2]+q[i-1]*2+q[i]*3+q[i+1]*2+q[i+2])/9;
+ for(let i=0;i<n;i++)v[i]=Math.min(44,Math.sqrt(8.2/Math.max(.004,Math.abs(k[i]))));for(let i=n-2;i>=0;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]**2+2*5.5*RL_D));
+ const at=(A,s)=>{const f=clamp((s-s0)/RL_D,0,n-1.001),i=f|0;return A[i]+(A[i+1]-A[i])*(f-i)};return{o:s=>at(o,s),k:s=>at(k,s),v:s=>at(v,s)}}
+// what he can see: the player and every car within reach. lo/hi = where the road is free sideways, vmax = how fast he may go behind it
+function rivalLook(t,c,pS,y){let lo=-3.25,hi=3.25,vmax=99;const O=[];for(const q of TRF)if(q!==t)O.push([q.s-t.s,q.lat,q.dir*q.v,q.m.L]);O.push([pS-t.s,c.lat||0,c.vf*Math.cos(c.alR||0),C.len,1]);
+ for(const [d,lat,v,len,me] of O){const room=(len+t.m.L)/2,rel=t.v-v;if(d<-room-1.5||d>90)continue;const side=me?null:lat>0?1:-1,tt=(d-room)/Math.max(1,rel);
+  if(!me&&(tt<2.6||d<room+4)){if(side>0)hi=Math.min(hi,lat-2.35);else if(v<0||t.lat>lat)lo=Math.max(lo,lat+2.35)}
+  if(me&&Math.abs(d)<room+1.2){if(t.lat>=lat)lo=Math.max(lo,lat+2.15);else hi=Math.min(hi,lat-2.15)}
+  if(d>room*.6&&Math.abs(t.lat-lat)<2){const g=Math.max(0,d-room-1.2-(v>0?t.v*.16:4)),w=Math.max(0,v);vmax=Math.min(vmax,Math.sqrt(w*w+2*5*g)+(g<=0?-1.5:0))}}
+ return{lo:Math.max(-3.4,lo),hi:Math.min(3.4,hi),vmax:Math.max(0,vmax)}}
+// room to go past the player: a free side, and nobody coming the other way
+function passSide(t,c,pS){const x=c.lat||0,L=x-2.4>=-3.3,Rr=x+2.4<=3.3;const on=TRF.some(q=>q!==t&&(q.dir<0||q.v<2)&&q.s>t.s-6&&q.s-t.s<(t.v+q.v)*3.4+20);
+ if(Rr&&!on&&(!L||t.lat>x))return 1;if(L)return -1;return Rr&&!on?1:0}
+function rivalAi(dt,M,t,c){const RL=M.rl=M.rl||raceLine(Math.max(2,c.s0-60),Math.min(R.len-4,endS+320)),pS=c.sN===undefined?c.s0:c.sN,g=pS-t.s,near=Math.abs(g)<30;
+ // his pace follows yours, as a share of what the road allows, so he is quick with a quick driver and still drives every bend properly
+ if(c.spd>4)M.r+=(clamp(c.spd/RL.v(pS),.35,1.25)-M.r)*Math.min(1,dt/4);
+ let m=1,y=RL.o(t.s+t.v*.42),acc=5,cap=99;
+ if(M.ph===0){m=1.1;acc=7;const sd=M.s0=M.s0||1;if(g>-7){y=clamp((c.lat||0)+sd*2.5,-3.2,3.2);cap=Math.max(24,c.spd+7)}
+  if(!M.hk&&g<30){M.hk=1;if(eng&&sndOn&&AC)honk(false)}
+  if(g<-11){M.ph=1;pop(M.x.who+' те изпревари!','мини го по завоите')}else if(c.t>14){M.ph=1}}
+ else if(M.ph===1){const a=-g;m=clamp(M.r*(a>110?.72:a>55?.84:a>25?.97:.95)*Math.sqrt(M.x.k),.5,1.12);
+  // you are right behind: he keeps to his half and leaves you the other
+  if(a<17&&a>-6)y=(c.lat||0)>=t.lat?Math.min(y,-1.5):Math.max(y,1.5);
+  if(g>7){M.ph=2;M.slow=0;pop(fresh(['Мина го! Сега го засипи','Отпред си! Дай му да се разбере','Сега е ред на Ники да гледа']),C.ev||C.petrol?'дрифтът му хвърля сняг в стъклото':'газ за сажди, дрифт за сняг')}}
+ else if(M.ph===2){m=g>22?1.16:1.06;cap=Math.max(3,c.spd+(g-13)*.45);y=y*.45+clamp(c.lat||0,-2,2)*.55+Math.sin(c.t*2.1)*Math.min(1,M.fill)*.7;
+  // he only goes for it again when you have really slowed down
+  M.slow=c.spd<8&&g<26?M.slow+dt:Math.max(0,M.slow-dt*2);if(M.slow>1.2||M.go){const sd=M.go||passSide(t,c,pS);if(sd){M.go=sd;y=clamp((c.lat||0)+sd*2.5,-3.2,3.2);cap=Math.max(11,c.spd+5);m=1}if(c.spd>14&&g>9)M.go=0;if(g<-11){M.go=0;M.slow=0;M.ph=1;pop(M.x.who+' пак мина','не спирай пред него')}}
+  if(g>3&&g<38){const th=c.thrOn?c.thr:0,sl=Math.abs(c.alR||0)>.18&&c.spd>5?1:0,ds=!(C.ev||C.petrol);M.fill+=dt*(ds?.016*th+.08*th*(c.soot||0)+sl*.05:.012*th+sl*.085)/M.x.k;
    const f=Math.min(1,M.fill);if(Math.abs(f-(M.shown||0))>.02){M.shown=f;t.m.dirt(f,ds)}
    if(M.fill>.5&&!M.half){M.half=1;pop(ds?'Ники пусна чистачките':'Ники кара по памет','още малко')}
-   if(M.fill>=1){M.win=true;M.ph=3;t.m.dirt(1,ds);pop(ds?'НИКИ Е ЧЕРЕН!':'НИКИ Е СНЕЖЕН ЧОВЕК!','мисията е изпълнена');if(eng&&sndOn&&AC)honk(false)}}}
- else if(M.ph===3){// blind, he shoots past and buries it in the snowbank ahead, so you get to see your work
-  t.latT=(M.sd=M.sd||(c.lat>0?-1:1))*2.65;tv=Math.max(16,c.spd+10);if(M.fill<9)M.fill=9;if(g<-34){M.ph=4;pop('Право в преспата','помахай му')}}
- else{t.latT=M.sd*3.3;tv=0;t.slip+=(M.sd*.75-t.slip)*Math.min(1,dt*5);if(g>200)t.keep=false}
- t.lat+=clamp(t.latT-t.lat,-3.2*dt,3.2*dt);for(const w of t.m.wheels||[])w.w.rotation.x+=t.v/.32*dt;
- if(t.v>7&&Math.abs(t.slip)>.2&&Math.random()<.5)spray.emit(t.x-Math.sin(t.h)*2,t.m.g.position.y+.2,t.z-Math.cos(t.h)*2,(Math.random()-.5)*3,1.5+Math.random()*1.5,(Math.random()-.5)*3,.8,1);return tv}
+   if(M.fill>=1){M.win=true;M.ph=3;M.t3=0;M.go=0;t.m.dirt(1,ds);pop(ds?'НИКИ Е ЧЕРЕН!':'НИКИ Е СНЕЖЕН ЧОВЕК!','мисията е изпълнена');if(eng&&sndOn&&AC)honk(false)}}}
+ else if(M.ph===3){// blind and angry he goes past, then finds the snowbank, so you get to see your work. No room to pass: he gives up behind you
+  M.t3+=dt;const sd=M.sd=M.sd||passSide(t,c,pS);if(sd&&g>-9){y=clamp((c.lat||0)+sd*2.5,-3.2,3.2);cap=Math.max(15,c.spd+7);m=1.15;acc=6.5}else m=1;if(!sd)cap=c.spd;
+  if(g<-20){M.ph=4;M.sd=t.lat>=0?1:-1;pop('Право в преспата','помахай му')}else if(M.t3>14){M.ph=4;M.sd=-1}}
+ const see=rivalLook(t,c,pS,y);y=see.lo>see.hi?(see.lo+see.hi)/2:clamp(y,see.lo,see.hi);
+ let drift;const k=RL.k(t.s),kA=RL.k(t.s+t.v*.3);
+ if(M.ph===4){// off the line: brakes locked, sideways, into the bank and stays there
+  y=M.sd*3.55;t.v=Math.max(0,t.v-dt*(Math.abs(t.lat)>3.2?16:6.5));t.vl+=(M.sd*Math.min(4.5,t.v*.3)*(Math.abs(t.lat)>3.45?0:1)-t.vl)*Math.min(1,dt*3);drift=M.sd*(t.v>.5?.95:t.dr);if(g>220)t.keep=false;
+ }else{const vT=Math.min(RL.v(t.s+t.v*.12)*m,cap,see.vmax),pw=Math.min(acc,95*Math.sqrt(M.x.k)/Math.max(6,t.v)*1.35);t.v+=clamp((vT-t.v)*3,-7.5,pw)*dt;t.v=Math.max(0,t.v);
+  const vm=.2*t.v+.05;t.vl+=clamp(11*(y-t.lat)-6.2*t.vl,-9,9)*dt;t.vl=clamp(t.vl,-vm,vm);
+  // tail out in proportion to the cornering load, set up a little before the bend
+  const ay=t.v*t.v*(k*.4+kA*.6);drift=clamp(ay*.062,-.6,.6)*clamp((t.v-6)/6,0,1);if(Math.abs(drift)<.07)drift=0}
+ t.lat=clamp(t.lat+t.vl*dt,-3.6,3.6);t.dr+=(drift-t.dr)*Math.min(1,dt*3.2);const kr=turnAt(t.s-4)/9;t.s+=t.v*dt*(1/clamp(1-kr*t.lat,.6,1.6)-1);
+ t.slip=t.dr+(t.v>1?Math.atan2(t.vl,t.v)*.8:0);if(t.m.body)t.m.body.rotation.z+=(clamp(-t.v*t.v*k*.006,-.06,.06)-t.m.body.rotation.z)*Math.min(1,dt*5);
+ for(const w of t.m.wheels||[]){w.w.rotation.x+=t.v/.32*dt;if(w.f&&w.piv)w.piv.rotation.y=clamp(k*2.6-t.dr*.85,-.6,.6)}
+ if(t.v>7&&Math.abs(t.dr)>.2&&Math.random()<.6)spray.emit(t.x-Math.sin(t.h)*2,t.m.g.position.y+.2,t.z-Math.cos(t.h)*2,(Math.random()-.5)*3,1.5+Math.random()*1.5,(Math.random()-.5)*3,.8,1);return t.v}
 function misStep(dt){const M=MIS,c=car;if(!M||!state.run)return;
  if(M.t==='bus'&&!M.win&&!M.lost){if(c.maxS>M.o.s+9){M.win=true;pop('Сармите са спасени!','мина 66 · карай до края')}else if(M.o.s>=M.lm){M.lost=true;pop('66 стигна пръв','на манастира вече ядат')}
   else if(!M.see&&M.o.s-c.maxS<90){M.see=1;pop('Ето го 66!','мини го, без да го буташ')}}
@@ -1829,7 +1861,7 @@ function misStep(dt){const M=MIS,c=car;if(!M||!state.run)return;
   if(d>.2&&c.spd>3){const fx=Math.sin(c.h),fz=Math.cos(c.h),n=(c.ir>.4?3:1);for(let k=0;k<n;k++){const sd=Math.random()<.5?-1:1;spray.emit(c.x+fx*C.len*.45+fz*sd*C.w*.45,c.y+.3,c.z+fz*C.len*.45-fx*sd*C.w*.45,c.vx*.35+fz*sd*2.5,1+Math.random()*1.6*(1+c.ir),c.vz*.35-fx*sd*2.5,.6+Math.random()*.4,.8+c.ir)}
    c.crT=(c.crT||0)-dt*c.spd;if(c.crT<0){c.crT=2.2+Math.random()*2;if(eng&&sndOn&&AC)nzShot(500+c.ir*200,260,.8,.05+.1*c.ir,.22)}}}}
 function misHud(){const M=MIS,c=car,e=$('next');e.classList.toggle('mis',!!M);e.classList.toggle('bad',!!M&&M.lost);if(!M)return false;let t='';const km=d=>d>=1000?(d/1000).toFixed(1)+' км':Math.max(0,Math.round(d/10)*10)+' м';
- if(M.win)t='✓ Изпълнена · стигни до края';else if(M.t==='duel'){const g=Math.round(c.maxS-M.o.s);t=M.ph===0?'Някой идва отзад…':M.ph===1?'Ники е на '+Math.abs(g)+' м пред теб':(C.ev||C.petrol?'Сняг':'Сажди')+' по Ники: '+Math.floor(M.fill*100)+'%'+(g>30?' · избяга му, изчакай':'')}
+ if(M.win)t='✓ Изпълнена · стигни до края';else if(M.t==='duel'){const g=Math.round((c.sN||c.maxS)-M.o.s);t=M.ph===0?'Някой те минава…':M.ph===1?'Ники е на '+Math.abs(g)+' м пред теб':(C.ev||C.petrol?'Сняг':'Сажди')+' по Ники: '+Math.floor(M.fill*100)+'%'+(g>30?' · избяга му, изчакай':'')}
  else if(M.t==='bus')t=M.lost?'66 стигна преди теб':'66: още '+km(M.o.s-c.maxS)+' · манастир след '+km(M.lm-M.o.s);
  else{const q=M.x.limit-c.t;t=M.lost?'Чаят изстина. Стигни поне горе':'Чаят изстива след '+fmtT(Math.max(0,q))+(deepAt(c.maxS)>.5&&c.ir>.6?' · върни се в коловоза':'')}
  e.textContent=t;return true}
@@ -1853,13 +1885,13 @@ function trafStep(dt){if(!R||!car)return;const c=car,ps=c.maxS;
   t.v+=(tv-t.v)*Math.min(1,dt*(tv<t.v?3:1));t.honkT-=dt;t.hitT-=dt;t.s+=t.v*t.dir*dt;
   if(!t.keep&&(t.s<c.maxS-260||t.s>c.maxS+900||t.s<2||t.s>R.len-5)){trafFree(t);TRF.splice(i,1);continue}
   const P=atS(t.s),lx=P.tz,lz=-P.tx;t.x=P.x+lx*t.lat;t.z=P.z+lz*t.lat;t.h=Math.atan2(P.tx,P.tz)+(t.dir<0?Math.PI:0)+(t.slip||0);
-  t.m.g.position.set(t.x,P.el-.02,t.z);t.m.g.rotation.set(0,t.h,0);
+  t.m.g.position.set(t.x,P.el-.02,t.z);t.m.g.rotation.order='YXZ';t.m.g.rotation.set(-Math.atan(P.gr)*t.dir,t.h,0);
   // collision: a row of circles along each body
   if(!state.run)continue;const fx=Math.sin(t.h),fz=Math.cos(t.h),cfx=Math.sin(c.h),cfz=Math.cos(c.h),rT=t.m.W/2,rC=C.w/2,nT=t.kind==='bus'?5:2,nC=2;
   let best=null;for(let a=-nT;a<=nT;a++){const ox=t.x+fx*a*(t.m.L/2-rT)/nT,oz=t.z+fz*a*(t.m.L/2-rT)/nT;for(let k=-nC;k<=nC;k++){const px=c.x+cfx*k*(C.len/2-rC)/nC,pz=c.z+cfz*k*(C.len/2-rC)/nC,dx=px-ox,dz=pz-oz,d=Math.hypot(dx,dz),pen=rT+rC-d;if(pen>0&&(!best||pen>best.pen))best={pen,nx:dx/(d||1),nz:dz/(d||1)}}}
   const gap=Math.hypot(c.x-t.x,c.z-t.z);
   if(best){c.x+=best.nx*best.pen;c.z+=best.nz*best.pen;const tvx=fx*t.v,tvz=fz*t.v,rvx=c.vx-tvx,rvz=c.vz-tvz,vn=rvx*best.nx+rvz*best.nz;
-   if(vn<0){c.vx-=best.nx*vn*1.35;c.vz-=best.nz*vn*1.35;c.w+=(Math.random()-.5)*Math.min(3,-vn*.3);t.v*=.5;if(t.hitT<=0&&-vn>2.5){t.hitT=1;bankHit(-vn*1.3);if(t.kind==='bus')c.busHits=(c.busHits||0)+1;
+   if(vn<0){c.vx-=best.nx*vn*1.35;c.vz-=best.nz*vn*1.35;c.w+=(Math.random()-.5)*Math.min(3,-vn*.3);if(t.kind==='riv'){t.v*=.9;t.vl-=(best.nx*Math.cos(t.h)-best.nz*Math.sin(t.h))*Math.min(2,-vn*.4)}else t.v*=.5;if(t.hitT<=0&&-vn>2.5&&!(t.kind==='riv'&&t.s<(c.sN||0)-1.5)){t.hitT=1;bankHit(-vn*1.3);if(t.kind==='bus')c.busHits=(c.busHits||0)+1;
      const kept=hit(-vn*2);pop(t.kind==='riv'?['Фолиото се обели','Ники снима щетата','Боята му остана по теб'][c.hits%3]:t.kind==='bus'?['Рейс 66 не прощава','Шофьорът слиза с ключ','Билетчето ти е невалидно'][c.hits%3]:['Обади се на застрахователя','Гражданска? Каква гражданска','Насрещното не е за дрифт','Сега ще има протокол'][c.hits%4],kept?'комбото остава, този път':'−комбо')}}}
   else if(t.dir<0&&!t.passed&&gap<C.len/2+t.m.L/2+.2&&c.combo>0&&c.spd>8){const d=Math.abs((c.x-t.x)*Math.cos(t.h)-(c.z-t.z)*Math.sin(t.h));if(d<rT+rC+1.1){t.passed=true;c.combo*=C.ch.miss||1.25;pop(t.kind==='bus'?'На косъм от Рейс 66':'На косъм от насрещния','комбо ×'+(C.ch.miss||1.25))}}}}
 function honk(bus){const A=AC,t=A.currentTime,g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(bus?.05:.035,t+.02);g.gain.setValueAtTime(bus?.05:.035,t+(bus?.7:.35));g.gain.linearRampToValueAtTime(0,t+(bus?.75:.4));g.connect(eng.out||A.destination);
