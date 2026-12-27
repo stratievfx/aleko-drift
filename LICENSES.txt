@@ -1,0 +1,4 @@
+three.js r128: MIT, (c) 2010-2021 Three.js Authors
+Rubik, Russo One: SIL Open Font License 1.1
+Road data: (c) OpenStreetMap contributors, ODbL
+Elevation: EU-DEM, Copernicus
