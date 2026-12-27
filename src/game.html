@@ -1588,23 +1588,24 @@ function arcadeStep(dt){const c=car,gp=pad(),Q=C.ch;if(c.cr){crashStep(dt);retur
  const loose=clamp((C.feel-60)/40,0,1),hold=on?(rwd?(.8-.48*loose)*(C.m.weld?.6:1):awd?mx(1.45,(C.m.hctl?.9:.95)-.32*loose):1.45):(fwd&&spd>12&&Math.abs(c.u)>.3?.75:1);
  let wt=c.u*Q.yaw*(hand?Q.hand:1)*(2.35-.65*Math.min(1,spd/38))*sp*(rev?-1:1)*(drift?(fwd?.9:1.2):1);if((fwd||hx<1)&&on)wt*=1-.4*(fwd?1:1-hx)*c.thr*Math.min(1,spd/18);
  wt+=clamp(b,-1.2,1.2)*1.7*hold*Q.ret*sp;{const sl=Q.safe?.85:1.3;if(ab>sl)wt+=Math.sign(b)*(ab-sl)*(fwd?3:7)}
- c.w+=(wt-c.w)*Math.min(1,dt*7);c.h+=c.w*dt;
+ const trail=brk&&!on&&!hand&&!rev&&spd>2,wntr=C.m.winter;if(trail){const lim=(wntr?9.5:6)/Math.max(spd,7);wt=clamp(c.u*Q.yaw*2.2*sp,-lim,lim)*(1-.35*Math.min(1,ab/.6))+clamp(b,-1.2,1.2)*(wntr?3.4:2.2)*sp}
+ c.w+=(wt-c.w)*Math.min(1,dt*(trail?10:7));c.h+=c.w*dt;
  // grip: how fast the velocity follows the nose
- let G=(C.m.winter?2.3:1.5)*(shoulder?.8:1);if(on)G*=rwd?(.88-.3*loose)*(C.m.weld?.75:1):awd?mx(2.1,1.15-.22*loose):2.1;G*=Q.grip;if(hand)G*=.18;G+=(1-sp)*6;if(MIS)G*=1-.3*deepAt(loc.s);
- const amax=(C.m.winter?9:6.5)*(shoulder?.8:1)*(hand?.5:1)*Q.lat;
+ let G=(C.m.winter?2.3:1.5)*(shoulder?.8:1);if(on)G*=rwd?(.88-.3*loose)*(C.m.weld?.75:1):awd?mx(2.1,1.15-.22*loose):2.1;G*=Q.grip;if(hand)G*=.18;else if(trail)G*=wntr?2.4:1.35;else if(!on)G*=wntr?1.25:1;G+=(1-sp)*6;if(MIS)G*=1-.3*deepAt(loc.s);
+ const amax=(C.m.winter?trail?10.5:9:6.5)*(shoulder?.8:1)*(hand?.5:1)*Q.lat;
  if(spd>.1){const dir=Math.atan2(c.vx,c.vz),tgt=rev?c.h+Math.PI:c.h,diff=wrap(tgt-dir);let rot=diff*(1-Math.exp(-G*dt));const lim=amax/Math.max(spd,1)*dt;rot=clamp(rot,-lim,lim);
   const nd=dir+rot;c.vx=Math.sin(nd)*spd;c.vz=Math.cos(nd)*spd}
  // longitudinal
  const nfx=Math.sin(c.h),nfz=Math.cos(c.h);let a=0;
- if(on){const acc0=Math.min(C.m.winter?5.4:4,1+C.power/C.kg*.042)+(awd?.3*hx:0);a=Math.min(acc0,C.power*.6/(C.kg*Math.max(spd,4)))*c.thr;if(drift&&!rwd&&!C.m.weld)a*=.9;if(drift&&Q.pull)a*=Q.pull;if(C.m.bigt)a*=.8+.3*Math.min(1,c.boost||0);if(c.nos>0){c.nos-=dt;a*=1.6}if(Q.vtec)a*=vtec(c,dt);if(Q.als&&c.al>0){c.al-=dt;a*=1.55;if(!c.alOn){c.alOn=1;if(eng&&sndOn&&AC)for(let k=0;k<3;k++)setTimeout(()=>AC&&eng&&sndOn&&crackle(.5),k*70);if(!(c.alSay>c.t)){c.alSay=c.t+18;pop(fresh(['Антилагът гръмна','Бум! И пак тръгна','Кучетата в Симеоново отговориха']),'още тяга')}}}if(Q.slam){if(drift&&ab>.2)c.sl=1;else if(c.sl&&ab<.12){c.sl=0;c.slT=Q.slam}if(c.slT>0){c.slT-=dt;a*=1.7}}}
+ if(on){const acc0=Math.min(C.m.winter?6.4:4.3,(1+C.power/C.kg*.042)*(1+.38*clamp((15-spd)/9,0,1)))+(awd?.3*hx:0);a=Math.min(acc0,C.power*.6/(C.kg*Math.max(spd,4)))*c.thr;if(drift&&!rwd&&!C.m.weld)a*=.9;if(drift&&Q.pull)a*=Q.pull;if(C.m.bigt)a*=.8+.3*Math.min(1,c.boost||0);if(c.nos>0){c.nos-=dt;a*=1.6}if(Q.vtec)a*=vtec(c,dt);if(Q.als&&c.al>0){c.al-=dt;a*=1.55;if(!c.alOn){c.alOn=1;if(eng&&sndOn&&AC)for(let k=0;k<3;k++)setTimeout(()=>AC&&eng&&sndOn&&crackle(.5),k*70);if(!(c.alSay>c.t)){c.alSay=c.t+18;pop(fresh(['Антилагът гръмна','Бум! И пак тръгна','Кучетата в Симеоново отговориха']),'още тяга')}}}if(Q.slam){if(drift&&ab>.2)c.sl=1;else if(c.sl&&ab<.12){c.sl=0;c.slT=Q.slam}if(c.slT>0){c.slT-=dt;a*=1.7}}}
  if(Q.als&&!on&&drift){c.al=.9;c.alOn=0}
  const dp=MIS?deepAt(loc.s):0;if(dp){const ir=c.ir=clamp((Math.abs(loc.lat-rutAt(loc.s))-.65)/.8,0,1);
   // full throttle outside the ruts at a crawl digs in; lifting for a moment lets it climb out
   c.dig=clamp((c.dig||0)+(on&&ir>.6&&spd<6?dt*.5:-dt*(on?.4:2)),0,1);if(c.dig>.9&&!(c.digSay>c.t)){c.digSay=c.t+9;pop(fresh(['Затъваш!','Копаеш тунел, брат','Гумите видяха асфалта']),'пусни газта за момент и пак')}
   a*=1-dp*(1-(rwd?C.m.weld?.68:.6:awd?.92:.72)*(C.m.winter?1:.75)*(1-.18*ir)*(1-.4*c.dig))}else c.ir=c.dig=0;
  if(rev)a=brk&&spd<6?-3.2:0;c.vx+=nfx*a*dt;c.vz+=nfz*a*dt;spd=Math.hypot(c.vx,c.vz);
- let dec=.0009*spd*spd+.15+(shoulder?1.4:0)+(hand?3.2:0)+(brk&&!rev&&vf>.3?10:0)+dp*(.45+2.1*c.ir)*Math.min(1,spd/7)+Math.sin(ab)**2*(on?.9:2.2)*(Q.pull?.35:1);
- const gr=loc.gr/Math.sqrt(1+loc.gr*loc.gr);c.vx-=loc.tx*g9*gr*.6*dt;c.vz-=loc.tz*g9*gr*.6*dt;
+ const eb=on||rev||hand?0:(.9+.25*clamp(4-c.gear,0,3)+.35)*(1-.65*clamp((ab-.15)/.35,0,1))*Math.min(1,spd/3);let dec=.0009*spd*spd+.15+eb+(shoulder?1.4:0)+(hand?3.2:0)+(brk&&!rev&&vf>.3?C.m.winter?10:6:0)+dp*(.45+2.1*c.ir)*Math.min(1,spd/7)+Math.sin(ab)**2*(on?.9:2.2)*(Q.pull?.35:1);
+ const gr=loc.gr/Math.sqrt(1+loc.gr*loc.gr);{const gk=on||drift?.6:1;c.vx-=loc.tx*g9*gr*gk*dt;c.vz-=loc.tz*g9*gr*gk*dt}
  spd=Math.hypot(c.vx,c.vz);if(spd>0){const ns=Math.max(0,spd-dec*dt);c.vx*=ns/spd;c.vz*=ns/spd;spd=ns}
  if(spd<.4&&!on&&!rev){c.vx*=.9;c.vz*=.9;c.w*=.9}
  c.x+=c.vx*dt;c.z+=c.vz*dt;
@@ -1614,7 +1615,8 @@ function arcadeStep(dt){const c=car,gp=pad(),Q=C.ch;if(c.cr){crashStep(dt);retur
  if(L2.s>c.maxS)c.maxS=L2.s;if(L2.s<c.maxS-35||L2.s<c.s0-6){const vt=c.vx*L2.tx+c.vz*L2.tz;if(vt<0){c.vx-=L2.tx*vt*1.2;c.vz-=L2.tz*vt*1.2}c.x+=L2.tx*.05;c.z+=L2.tz*.05;if(c.back<=0){pop('Надолу не се кара, брат','Алеко е нагоре');c.back=3}}c.back-=dt;
  // gearbox and dressing for the visuals, sound and scoring
  vf=c.vx*nfx+c.vz*nfz;vl=c.vx*nfz-c.vz*nfx;const wrpm=Math.abs(vf)/RW*60/(2*Math.PI);let rpm=Math.max(900,wrpm*(rev?3.6:GR[c.gear-1])*FD);
- if(!rev){if((C.m.k24?c.rpm:rpm)>4250&&c.gear<6&&c.shift<=0){c.gear++;c.shift=.3;c.kick=.25}else if(rpm<1550&&c.gear>1&&c.shift<=0){c.gear--;c.shift=.25}}c.shift-=dt;
+ if(!rev){if((C.m.k24?c.rpm:rpm)>4250&&c.gear<6&&c.shift<=0){c.gear++;c.shift=.3;c.kick=.25}else if(c.gear>1&&c.shift<=0&&rpm<(on?2400:brk?2300:1700)&&rpm*GR[c.gear-2]/GR[c.gear-1]<3700){c.gear--;c.shift=.22;c.blip=on?0:.16}}c.shift-=dt;
+ if(!rev&&on&&c.gear===1&&!C.ev)rpm=Math.max(rpm,900+c.thr*(C.petrol?2500:2000)*(1-.25*clamp(spd/8,0,1)));if(c.blip>0){c.blip-=dt;rpm+=500}
  // wheelspin: the wheels run away gradually, with angle, throttle and time, so the limiter comes at the end of a big held slide
  {const tg=on&&drift&&!rev?c.thr*clamp((ab-.17)/.5,0,1)*(rwd?.8+.3*loose:awd?.72+.25*loose:.5):0;c.wsp=(c.wsp||0);c.wsp+=(tg-c.wsp)*Math.min(1,dt*(tg>c.wsp?1.1+1.1*loose:4));rpm=Math.min(4800,rpm+c.wsp*2300)}
  c.rpm+=(Math.min(4560,rpm)-c.rpm)*Math.min(1,dt*8);limiter(c,dt,c.rpm>4350||c.limT>0?rpm:0);
