@@ -1328,7 +1328,7 @@ function revIt(){if(state.run)return;if(!sndOn){pop('Звукът е спрян'
   if(c.rpm>4400&&th){c.limT+=dt;const ph=(c.limT*(C.petrol?13:10.5))%1;c.rpm=4500-230*ph;c.cut=ph<.32}else c.cut=false;
   if(C.m.k24)vtCam(c,dt);pbStep(dt,c);engineSound(dt,c,false);if(mesh.flash)mesh.flash.material.opacity=Math.max(0,mesh.flash.material.opacity-dt*14);if(t<5.6)requestAnimationFrame(f);else{REV=null;hush()}};requestAnimationFrame(f)}
 function engineSound(dt,c,sliding){const E=eng,t=AC.currentTime,P=C.sp,cyl=P.cyl,ff=Math.max(8,c.rpm*(P.rv||1)/60*cyl/2),th=c.thrOn?c.thr:0,dpf=C.m.dpf,st1=C.m.stage1||C.m.turbo||C.m.bigt,vt=C.m.k24?c.vt||0:0;
- const tgt=th>.3&&!P.na&&!P.ev?clamp((c.rpm-1300)/1500,0,1)*(st1?1.2:1):0,ar=P.rv?850+Math.max(0,c.rpm-900)*P.rv:c.rpm;E.boost+=(tgt-E.boost)*Math.min(1,dt*(tgt>E.boost?P.lag?.9:1.6:5));E.bovT-=dt;
+ const tgt=th>.3&&!P.na&&!P.ev?clamp((c.rpm-1300)/1500,0,1)*(st1?1.2:1):0,ar=P.rv?850+Math.max(0,c.rpm-900)*P.rv:c.rpm;E.boost+=(tgt-E.boost)*Math.min(1,dt*(tgt>E.boost?P.lag?1.8:4:5));E.bovT-=dt;
  if(P.ev)E.boost=0;if(!P.ev&&(st1||dpf)&&E.thrPrev>.55&&th<.2&&E.boost>.2&&E.bovT<=0){bov(Math.min(1,E.boost+.3),st1||dpf);E.bovT=.5}
  if(!P.ev&&(st1||dpf)&&c.gear>E.gear&&E.gear>0&&E.boost>.35&&E.bovT<=0){bov(E.boost*.75,st1);E.bovT=.4}E.gear=c.gear;E.thrPrev=th;
  if(E.wk&&E.prof!==P){E.prof=P;E.wk.port.postMessage({r1:P.r1,r2:P.r2,tau:P.tau,un:P.un,pet:P.pet,v8:P.v8,sub:P.sub});E.dly.delayTime.value=1/P.pipe;E.fb.gain.value=P.fb;E.boom.frequency.value=P.boom[0]||70;E.cbp.frequency.value=P.cf;E.cbp.Q.value=4;E.boom.frequency.value=P.boom[0]||70}
@@ -1355,7 +1355,7 @@ function engineSound(dt,c,sliding){const E=eng,t=AC.currentTime,P=C.sp,cyl=P.cyl
  if(P.pop){if((E.pth||0)>.5&&th<.2&&c.rpm>2400)E.ovr=.5+P.pop*.7;E.pth=th;if(E.ovr>0){E.ovr-=dt;if(th>.3)E.ovr=0;else if(Math.random()<dt*(5+13*P.pop))crackle((.03+.05*Math.random())*(.5+P.pop*.7))}}else{E.pth=0;E.ovr=0}
  if(P.ev){E.wk&&E.wk.parameters.get('load').setTargetAtTime(0,t,.05);for(const k of['wg','cg','eg','rg','boom','whg','twg','wgh'])E[k]&&E[k].gain.setTargetAtTime(0,t,.05);E.shT=0;
   if(!E.evo){const o=AC.createOscillator(),o2=AC.createOscillator(),gg=AC.createGain(),g2=AC.createGain(),bp=AC.createBiquadFilter();o.type='sawtooth';o2.type='sine';bp.type='lowpass';bp.Q.value=.7;g2.gain.value=1.1;o.connect(bp);bp.connect(gg);o2.connect(g2);g2.connect(gg);gg.gain.value=0;gg.connect(E.out||AC.destination);o.start();o2.start();E.evo={o,o2,gg,bp}}
-  const sp=Math.abs(c.vf||0),f=62+sp*3.6;E.evo.o.frequency.setTargetAtTime(f,t,.06);E.evo.o2.frequency.setTargetAtTime(f*1.504,t,.06);E.evo.bp.frequency.setTargetAtTime(150+f*1.1+th*170,t,.06);E.evo.gg.gain.setTargetAtTime((.05+.13*th)*clamp(sp/5,.25,1),t,.08)}
+  const sp=Math.abs(c.vf||0),f=62+sp*3.6+th*26*(1-clamp(sp/9,0,1));E.evo.o.frequency.setTargetAtTime(f,t,.06);E.evo.o2.frequency.setTargetAtTime(f*1.504,t,.06);E.evo.bp.frequency.setTargetAtTime(150+f*1.1+th*170,t,.06);E.evo.gg.gain.setTargetAtTime((.05+.13*th)*clamp(sp/5,.25+.5*th,1),t,.08)}
  else if(E.evo)E.evo.gg.gain.setTargetAtTime(0,t,.05);
  // gearbox whine (louder off throttle) and the SUV's timing chain
  const gf=Math.abs(c.vf||0)*(c.gear>0?[0,9.5,6.1,4.4,3.4,2.8,2.4][c.gear]:9)*5+45;E.gw.frequency.setTargetAtTime(gf,t,.05);E.gwb.frequency.setTargetAtTime(gf,t,.05);E.gwg.gain.setTargetAtTime(P.gear*.007*clamp(c.spd/12,0,1)*(1-.6*th),t,.08);
@@ -1576,24 +1576,24 @@ function arcadeStep(dt){const c=car,gp=pad(),Q=C.ch;if(c.cr){crashStep(dt);retur
  if(tSteer!==null){st=-tSteer;analog=true}if(gp){if(gp.steer){st=gp.steer;analog=true}gas=Math.max(gas,gp.gas);brk=Math.max(brk,gp.brake);hand=Math.max(hand,gp.hand)}
  const fx=Math.sin(c.h),fz=Math.cos(c.h),lx=fz,lz=-fx;let vf=c.vx*fx+c.vz*fz,vl=c.vx*lx+c.vz*lz,spd=Math.hypot(c.vx,c.vz);
  const loc=locate(c.x,c.z,c.hint);c.hint=loc.i;const shoulder=Math.abs(loc.lat)>HALF&&!Q.shoulder&&!Q.plow;
- if(brk&&!gas&&spd<1&&c.gear>0)c.gear=-1;if(gas&&c.gear<0&&vf>-1)c.gear=1;const rev=c.gear<0;
- const thr=rev?0:(gas?+gas:0);c.thr+=(thr-c.thr)*Math.min(1,dt*10);
+ c.rvT=brk&&!gas&&spd<1&&c.gear>0?(c.rvT||0)+dt:0;if(c.rvT>.45){c.gear=-1;c.rvT=0}if(gas&&c.gear<0){c.gear=1;c.rb=vf<-.3}if(vf>-.3||c.gear<0)c.rb=false;const rev=c.gear<0,bw=rev||c.rb;
+ const thr=rev?0:(gas?+gas:0);c.thr+=(thr-c.thr)*Math.min(1,dt*(thr>c.thr?26:14));c.bk=brk&&!rev?Math.min(1,(c.bk||0)+dt*4.5):0;
  if(analog)c.u=st;else{const back=st===0||Math.sign(st)!==Math.sign(c.u);c.u+=clamp(st-c.u,-(back?10:5.5)*dt,(back?10:5.5)*dt)}
- const b=spd>2&&!rev?Math.atan2(vl,Math.max(vf,.01)):0,ab=Math.abs(b),sp=Math.min(1,spd/7),drift=ab>.12&&spd>5;
+ const b=spd>2&&!bw?Math.atan2(vl,Math.max(vf,.01)):0,ab=Math.abs(b),sp=Math.min(1,spd/7),drift=ab>.12&&spd>5;
  const on=c.thr>.25;let hx=1;
  if(C.hal){const want=on&&!hand&&(ab>.1||Math.abs(c.u)>.55||spd<4)?1:on&&C.m.hctl?.8:0;c.hxT=want?(c.hxT||0)+dt:0;c.hx=(c.hx||0)+((want&&(C.m.hctl||c.hxT>.4)?want:want?0:c.hx||0)-(c.hx||0))*Math.min(1,dt*(C.m.hctl?12:5));if(!on||hand)c.hx*=Math.exp(-dt*(C.m.hctl?1:3));hx=c.hx;
   if(hx>.75&&ab>.15&&!c.hxOn){c.hxOn=1;if(!(c.hxSay>c.t)){c.hxSay=c.t+22;pop(fresh(C.m.hctl?['Задният мост: „Тук съм, шефе“','Haldex-ът пи кафе','Контролерът каза „дай“']:['Haldex-ът се събуди','Задният мост: „А? Какво става?“','Добро утро, quattro']),C.m.hctl?'бута отзад':'вече си 4×4')}}else if(hx<.2)c.hxOn=0}
  const rwd=C.drive==='RWD',awd=C.drive==='AWD'&&hx>.02,fwd=!rwd&&!awd,mx=(f,a)=>f+(a-f)*hx;
  // yaw: driver input + the car swinging back toward its velocity (weak when you hold throttle)
  const loose=clamp((C.feel-60)/40,0,1),hold=on?(rwd?(.8-.48*loose)*(C.m.weld?.6:1):awd?mx(1.45,(C.m.hctl?.9:.95)-.32*loose):1.45):(fwd&&spd>12&&Math.abs(c.u)>.3?.75:1);
- let wt=c.u*Q.yaw*(hand?Q.hand:1)*(2.35-.65*Math.min(1,spd/38))*sp*(rev?-1:1)*(drift?(fwd?.9:1.2):1);if((fwd||hx<1)&&on)wt*=1-.4*(fwd?1:1-hx)*c.thr*Math.min(1,spd/18);
+ let wt=c.u*Q.yaw*(hand?Q.hand:1)*(2.35-.65*Math.min(1,spd/38))*sp*(bw?-1:1)*(drift?(fwd?.9:1.2):1);if((fwd||hx<1)&&on)wt*=1-.4*(fwd?1:1-hx)*c.thr*Math.min(1,spd/18);
  wt+=clamp(b,-1.2,1.2)*1.7*hold*Q.ret*sp;{const sl=Q.safe?.85:1.3;if(ab>sl)wt+=Math.sign(b)*(ab-sl)*(fwd?3:7)}
- const trail=brk&&!on&&!hand&&!rev&&spd>2,wntr=C.m.winter;if(trail){const lim=(wntr?9.5:6)/Math.max(spd,7);wt=clamp(c.u*Q.yaw*2.2*sp,-lim,lim)*(1-.35*Math.min(1,ab/.6))+clamp(b,-1.2,1.2)*(wntr?3.4:2.2)*sp}
+ const trail=brk&&!on&&!hand&&!rev&&spd>2,wntr=C.m.winter;if(trail){const lim=(wntr?8.5:6)/Math.max(spd,7);wt=clamp(c.u*Q.yaw*2.2*sp,-lim,lim)*(1-.35*Math.min(1,ab/.6))+clamp(b,-1.2,1.2)*(wntr?3.4:2.2)*sp}
  c.w+=(wt-c.w)*Math.min(1,dt*(trail?10:7));c.h+=c.w*dt;
  // grip: how fast the velocity follows the nose
- let G=(C.m.winter?2.3:1.5)*(shoulder?.8:1);if(on)G*=rwd?(.88-.3*loose)*(C.m.weld?.75:1):awd?mx(2.1,1.15-.22*loose):2.1;G*=Q.grip;if(hand)G*=.18;else if(trail)G*=wntr?2.4:1.35;else if(!on)G*=wntr?1.25:1;G+=(1-sp)*6;if(MIS)G*=1-.3*deepAt(loc.s);
- const amax=(C.m.winter?trail?10.5:9:6.5)*(shoulder?.8:1)*(hand?.5:1)*Q.lat;
- if(spd>.1){const dir=Math.atan2(c.vx,c.vz),tgt=rev?c.h+Math.PI:c.h,diff=wrap(tgt-dir);let rot=diff*(1-Math.exp(-G*dt));const lim=amax/Math.max(spd,1)*dt;rot=clamp(rot,-lim,lim);
+ let G=(C.m.winter?2.3:1.5)*(shoulder?.8:1);if(on)G*=rwd?(.88-.3*loose)*(C.m.weld?.75:1):awd?mx(2.1,1.15-.22*loose):2.1;G*=Q.grip;if(hand)G*=.18;else if(trail)G*=wntr?2:1.35;else if(!on)G*=wntr?1.25:1;G+=(1-sp)*6;if(MIS)G*=1-.3*deepAt(loc.s);
+ const amax=(C.m.winter?trail?9.5:9:6.5)*(shoulder?.8:1)*(hand?.5:1)*Q.lat;
+ if(spd>.1){const dir=Math.atan2(c.vx,c.vz),tgt=bw?c.h+Math.PI:c.h,diff=wrap(tgt-dir);let rot=diff*(1-Math.exp(-G*dt));const lim=amax/Math.max(spd,1)*dt;rot=clamp(rot,-lim,lim);
   const nd=dir+rot;c.vx=Math.sin(nd)*spd;c.vz=Math.cos(nd)*spd}
  // longitudinal
  const nfx=Math.sin(c.h),nfz=Math.cos(c.h);let a=0;
@@ -1604,7 +1604,7 @@ function arcadeStep(dt){const c=car,gp=pad(),Q=C.ch;if(c.cr){crashStep(dt);retur
   c.dig=clamp((c.dig||0)+(on&&ir>.6&&spd<6?dt*.5:-dt*(on?.4:2)),0,1);if(c.dig>.9&&!(c.digSay>c.t)){c.digSay=c.t+9;pop(fresh(['Затъваш!','Копаеш тунел, брат','Гумите видяха асфалта']),'пусни газта за момент и пак')}
   a*=1-dp*(1-(rwd?C.m.weld?.68:.6:awd?.92:.72)*(C.m.winter?1:.75)*(1-.18*ir)*(1-.4*c.dig))}else c.ir=c.dig=0;
  if(rev)a=brk&&spd<6?-3.2:0;c.vx+=nfx*a*dt;c.vz+=nfz*a*dt;spd=Math.hypot(c.vx,c.vz);
- const eb=on||rev||hand?0:(.9+.25*clamp(4-c.gear,0,3)+.35)*(1-.65*clamp((ab-.15)/.35,0,1))*Math.min(1,spd/3);let dec=.0009*spd*spd+.15+eb+(shoulder?1.4:0)+(hand?3.2:0)+(brk&&!rev&&vf>.3?C.m.winter?10:6:0)+dp*(.45+2.1*c.ir)*Math.min(1,spd/7)+Math.sin(ab)**2*(on?.9:2.2)*(Q.pull?.35:1);
+ const eb=on||rev||hand?0:(brk?.4:1)*(.9+.25*clamp(4-c.gear,0,3)+.35)*(1-.65*clamp((ab-.15)/.35,0,1))*Math.min(1,spd/3);let dec=.0009*spd*spd+.15+eb+(shoulder?1.4:0)+(hand?3.2:0)+(brk&&!rev&&vf>.3?(C.m.winter?7:5)*(.35+.65*c.bk):0)+(c.rb&&on?7:0)+dp*(.45+2.1*c.ir)*Math.min(1,spd/7)+Math.sin(ab)**2*(on?.9:2.2)*(Q.pull?.35:1);
  const gr=loc.gr/Math.sqrt(1+loc.gr*loc.gr);{const gk=on||drift?.6:1;c.vx-=loc.tx*g9*gr*gk*dt;c.vz-=loc.tz*g9*gr*gk*dt}
  spd=Math.hypot(c.vx,c.vz);if(spd>0){const ns=Math.max(0,spd-dec*dt);c.vx*=ns/spd;c.vz*=ns/spd;spd=ns}
  if(spd<.4&&!on&&!rev){c.vx*=.9;c.vz*=.9;c.w*=.9}
@@ -1616,14 +1616,14 @@ function arcadeStep(dt){const c=car,gp=pad(),Q=C.ch;if(c.cr){crashStep(dt);retur
  // gearbox and dressing for the visuals, sound and scoring
  vf=c.vx*nfx+c.vz*nfz;vl=c.vx*nfz-c.vz*nfx;const wrpm=Math.abs(vf)/RW*60/(2*Math.PI);let rpm=Math.max(900,wrpm*(rev?3.6:GR[c.gear-1])*FD);
  if(!rev){if((C.m.k24?c.rpm:rpm)>4250&&c.gear<6&&c.shift<=0){c.gear++;c.shift=.3;c.kick=.25}else if(c.gear>1&&c.shift<=0&&rpm<(on?2400:brk?2300:1700)&&rpm*GR[c.gear-2]/GR[c.gear-1]<3700){c.gear--;c.shift=.22;c.blip=on?0:.16}}c.shift-=dt;
- if(!rev&&on&&c.gear===1&&!C.ev)rpm=Math.max(rpm,900+c.thr*(C.petrol?2500:2000)*(1-.25*clamp(spd/8,0,1)));if(c.blip>0){c.blip-=dt;rpm+=500}
+ if(!rev&&on&&c.gear===1&&!C.ev)rpm=Math.max(rpm,900+c.thr*(C.petrol?2500:2000)*(1-.25*clamp(spd/8,0,1)));if(C.ev&&on&&!rev)rpm+=c.thr*700*(1-clamp(spd/8,0,1));if(c.blip>0){c.blip-=dt;rpm+=500}
  // wheelspin: the wheels run away gradually, with angle, throttle and time, so the limiter comes at the end of a big held slide
  {const tg=on&&drift&&!rev?c.thr*clamp((ab-.17)/.5,0,1)*(rwd?.8+.3*loose:awd?.72+.25*loose:.5):0;c.wsp=(c.wsp||0);c.wsp+=(tg-c.wsp)*Math.min(1,dt*(tg>c.wsp?1.1+1.1*loose:4));rpm=Math.min(4800,rpm+c.wsp*2300)}
- c.rpm+=(Math.min(4560,rpm)-c.rpm)*Math.min(1,dt*8);limiter(c,dt,c.rpm>4350||c.limT>0?rpm:0);
+ c.rpm+=(Math.min(4560,rpm)-c.rpm)*Math.min(1,dt*(on&&rpm>c.rpm?14:8));limiter(c,dt,c.rpm>4350||c.limT>0?rpm:0);
  // after about a second of bouncing the driver grabs the next gear and the revs drop back into the pull
  if(c.limT>(c.limMax||1)&&c.gear<6&&c.shift<=0&&wrpm*GR[c.gear]*FD>1700){c.gear++;c.shift=.3;c.kick=.25;c.wsp*=.5;c.limT=0;c.limMax=.8+Math.random()*.8}
  c.spin=drift&&on?.15:0;c.alR=b;c.steer=clamp(b*.9+c.u*.42,-.7,.7);
- c.lat=L2.lat;c.y=L2.el;c.pitch+=(Math.atan(L2.gr*(nfx*L2.tx+nfz*L2.tz))-c.pitch)*Math.min(1,dt*6);c.roll+=(clamp(-c.w*spd*.006,-.07,.07)-c.roll)*Math.min(1,dt*5);
+ c.lat=L2.lat;c.y=L2.el;c.pitch+=(Math.atan(L2.gr*(nfx*L2.tx+nfz*L2.tz))+(on&&!rev?.022*c.thr:brk&&vf>1&&!rev?-.026*c.bk:0)-c.pitch)*Math.min(1,dt*9);c.roll+=(clamp(-c.w*spd*.006,-.07,.07)-c.roll)*Math.min(1,dt*5);
  c.sN=L2.s;c.vf=vf;c.vl=vl;c.spd=spd;c.handOn=hand;c.thrOn=on;c.near=Math.abs(L2.lat)>lim-1.1;
  if(L2.s>=Math.min(endS,R.len-14)&&state.run){if(career.pro)crashGo();else finish()}}
 // end of the prologue: black ice, half a spin, the snowbank. The controls are dead from here on.
@@ -1957,7 +1957,7 @@ function visuals(dt){const c=car,M=mesh;M.g.position.set(c.x,c.y-.02,c.z);M.g.ro
  if(++lampN%8===0&&R.lamps){const L=R.lamps.map(l=>[(l.x-c.x)**2+(l.z-c.z)**2,l]).sort((a,b)=>a[0]-b[0]);lampLights.forEach((ll,k)=>{const q=L[k];if(q&&q[0]<90*90){ll.position.set(q[1].x,q[1].y,q[1].z);ll.intensity=1.7}else ll.intensity=0})}
  if(M.tailGlow)M.tailGlow.material.size=K.brake&&c.vf>.5?1.7:.5;
  if(!state.run){spray.update(dt,1.5);return}
- updateTrails(c);{const th=c.thrOn?c.thr:0,tg=th>.3&&!C.sp.na&&!C.ev?clamp((c.rpm-1300)/1500,0,1)*(C.m.stage1?1:.85):0;c.boost=(c.boost||0)+(tg-(c.boost||0))*Math.min(1,dt*(tg>(c.boost||0)?C.m.bigt?.9:1.6:5))}
+ updateTrails(c);{const th=c.thrOn?c.thr:0,tg=th>.3&&!C.sp.na&&!C.ev?clamp((c.rpm-1300)/1500,0,1)*(C.m.stage1?1:.85):0;c.boost=(c.boost||0)+(tg-(c.boost||0))*Math.min(1,dt*(tg>(c.boost||0)?C.m.bigt?1.8:4:5))}
  const sn=Math.sin(c.h),cs=Math.cos(c.h);const sliding=Math.abs(c.alR)>.18&&c.spd>4||c.spin>0;
  for(let k=0;k<2;k++){const sd=k?1:-1,wx=c.x+cs*sd*(C.w/2-.12)-sn*C.b,wz=c.z-sn*sd*(C.w/2-.12)-cs*C.b;
   if(sliding||c.handOn&&c.spd>3){skidSeg(k,wx,wz,c.y+.04,cs,-sn);if(Math.random()<.7)spray.emit(wx,c.y+.2,wz,-c.vx*.15+(Math.random()-.5)*3,1.5+Math.random()*2,-c.vz*.15+(Math.random()-.5)*3,.9,1)}else skLast[k]=null}
