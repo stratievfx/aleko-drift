@@ -209,6 +209,10 @@ h2{font:22px/1.1 'Russo One',sans-serif;margin:22px 0 10px}
 .dyno{display:flex;align-items:center;gap:14px;background:#0d131c;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:4px 0 6px;font-size:13px;color:var(--mut);white-space:nowrap}.dyno b{font:20px 'Russo One',sans-serif;color:#ffd34d}.dyno button{margin-left:auto;min-height:44px;padding:8px 14px}@media(max-width:360px){.dyno{gap:9px;padding:10px}.dyno b{font-size:17px}}
 .chl i{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#0b0d10}.chl em{display:block;font-style:normal;color:#ffd34d;font-size:13px;margin-top:4px}.chl[aria-pressed=true]{border-color:#ff3b3b}.chl:disabled{opacity:.45;cursor:not-allowed}#next.mis{color:#ffd34d;font-weight:700}#next.mis.bad{color:#ff7a6b}
 html.pro #wallet,html.pro #tabs,html.pro .panel section{display:none}#debt:empty{display:none}#debt{margin:0 0 10px}#debt div{display:flex;justify-content:space-between;font-size:14px}#debt b{color:#ff8a7a}#debt>i{display:block;height:6px;border-radius:3px;background:#2a3342;margin-top:6px;overflow:hidden}#debt u{display:block;height:100%;background:#5fd47a}#diag{position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 118px);z-index:9;pointer-events:none;font:12px/1.45 monospace;color:#dfe8f5;background:rgba(8,12,20,.72);padding:6px 9px;border-radius:8px}html.crash .hud,html.crash #btns,html.crash #touch,html.crash #rev,html.crash #redglow{visibility:hidden}html.proend #bAgain,html.proend #res,html.proend #zl{display:none}html.proend #bGar{flex:1;background:var(--red);border-color:var(--red);color:#fff}
+.lbh{display:flex;justify-content:space-between;align-items:center;gap:10px}.lbt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.lbt button{background:#151b25;border:1px solid #2a3342;border-radius:10px;color:inherit;font:600 13px Rubik,sans-serif;padding:0 12px;min-height:44px;cursor:pointer}.lbt button[aria-pressed=true]{background:var(--ink);color:#0b0d10}#lbL{margin:12px 0}
+.lbr{display:flex;align-items:center;gap:12px;padding:8px 10px;border-bottom:1px solid #222a36}.lbr>i{flex:0 0 34px;font:17px 'Russo One',sans-serif;color:var(--mut);text-align:right}.lbr.top>i{color:#ffd34d}.lbr>span{flex:1}.lbr b,.lbr small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbr small{color:var(--mut);font-size:12px}.lbr strong{font:17px 'Russo One',sans-serif;font-variant-numeric:tabular-nums}.lbr.me{background:#2b1a1e;border-radius:10px;border-color:transparent;box-shadow:0 0 0 1px var(--red) inset}
+#fLb{background:#151b25;border:1px solid #2a3342;border-radius:14px;padding:12px 14px;margin:0 0 14px}#fR{display:block;font:18px/1.25 'Russo One',sans-serif;color:#ffd34d}#fR[hidden]{display:none}.duelr{margin:0 0 8px;font-weight:600}.duelr.win{color:#9ad04a}.nkf{margin:10px 0 0}.nkf[hidden]{display:none}.nkf label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}.nkf small{display:block;color:var(--mut);font-size:12px;margin-top:6px}.nkf small[role=alert]{color:#ff8a80}.nkf small:empty{display:none}.nkr .go{display:block;width:100%;margin-top:8px;font-size:17px}
+.nkf input,#fU{width:100%;min-height:48px;background:#0d131c;color:var(--ink);border:2px solid var(--line);border-radius:12px;font:16px Rubik,sans-serif;padding:0 12px;user-select:text;-webkit-user-select:text}#fU{margin-top:10px}#fU[hidden]{display:none}#lb{z-index:30;background:#070a10}#nk{z-index:35;background:rgba(7,10,16,.96)}#nk .wrap{max-width:360px;margin-top:18vh}#bLb{width:100%;margin:0 0 12px}#bLb[hidden]{display:none}
 .note{font-size:13px;color:var(--mut);margin:0}
 .mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 .mod{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;min-height:44px}
@@ -275,7 +279,7 @@ a.sec{text-decoration:none;display:inline-flex;align-items:center}
   <h1>Алеко Дрифт</h1>
   <div id="show"></div>
   <div class="panel">
-  <div id="wallet"></div><div id="debt"></div><div id="mission"></div>
+  <div id="wallet"></div><div id="debt"></div><div id="duel" hidden></div><div id="mission"></div><button class="sec" id="bLb" hidden>🏆 Класация</button>
   <div class="tabs" id="tabs" role="tablist"><button role="tab" data-tab="cars" aria-selected="true">Коли</button><button role="tab" data-tab="tune" aria-selected="false">Тунинг</button><button role="tab" data-tab="vis" aria-selected="false">Визия</button><button role="tab" data-tab="stage" aria-selected="false">Мисии</button><button role="tab" data-tab="help" aria-selected="false">Още</button></div>
   <section data-pane="cars">
    <div class="cars" id="cars"></div>
@@ -316,6 +320,9 @@ a.sec{text-decoration:none;display:inline-flex;align-items:center}
   <h1 id="fTitle">Алеко!</h1>
   <p id="verdict"></p>
   <div class="res" id="res"></div>
+  <div id="fLb" hidden><p id="fD" hidden></p><b id="fR" role="status"></b>
+   <form id="fF" class="nkf"><label for="fN">Прякор за класацията</label><div class="nkr"><input id="fN" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="напр. Ванката 1.9"><button class="go">Запиши ме</button></div><small id="fE" role="alert"></small><small>Без парола и имейл. Прякорът и резултатът се виждат от всички.</small></form>
+   <div class="row" style="margin-top:10px"><button class="sec" id="fDare">⚔️ Бий ме</button><button class="sec" id="fSee">🏆 Класация</button></div><input id="fU" readonly hidden aria-label="Линк за предизвикателство"></div>
   <div class="zl" id="zl"></div>
   <div class="pay" id="pay"></div>
   <div id="card" hidden><img id="cardImg" alt="Картичка от най-епичния завой"><button class="go" id="bShare">📸 Сподели завоя</button><small id="cardHint">Задръж върху картинката, за да я запазиш.</small></div>
@@ -323,6 +330,13 @@ a.sec{text-decoration:none;display:inline-flex;align-items:center}
  </div>
 </div>
 
+<div class="ov" id="lb" hidden><div class="wrap">
+ <div class="lbh"><h1>Класация</h1><button class="sec" id="lbX" aria-label="Затвори">✕</button></div>
+ <div id="lbSt" class="lbt"></div><div id="lbW" class="lbt"><button data-w="1">Тази седмица</button><button data-w="0">За всички времена</button></div>
+ <div id="lbL"></div>
+ <div id="lbMe" hidden><p class="note">Караш като <b id="lbNk"></b></p><div class="row" style="margin-top:8px"><button class="sec" id="lbRen">Смени прякора</button><button class="sec" id="lbDel">Изтрий ме</button></div></div>
+</div></div>
+<div class="ov" id="nk" hidden><form class="wrap nkf" id="nkF"><label for="nkI">Нов прякор</label><input id="nkI" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><small id="nkE" role="alert"></small><div class="row"><button class="go">Запиши</button><button type="button" class="sec" id="nkX">Отказ</button></div></form></div>
 <div class="ov" id="ask" hidden><div class="wrap" style="max-width:360px;text-align:center"><p class="lead" id="askT"></p><div class="row"><button class="go" id="askY">Да</button><button class="sec" id="askN">Не</button></div></div></div>
 <div class="ov" id="pause" hidden>
  <div class="wrap"><h1>Пауза</h1><p class="lead">Кафе от бензиностанцията и продължаваме.</p>
@@ -530,7 +544,9 @@ let career=store.get('career',null);if(!career||!career.cars)career=newCareer();
 {const q=career.cars.civic;if(q&&q.has.stick){q.vown=Object.assign({'side:vtec':1},q.vown);if(q.on.stick)q.vis=Object.assign({side:'vtec'},q.vis);delete q.has.stick;delete q.on.stick}}
 const saveC=()=>store.set('career',career),fmtL=v=>Math.round(v).toLocaleString('bg')+' лв';
 const STAGES=[{id:'s0',n:'Загрявка: първите завои',a:0,len:1680,ch:0,fin:'Първите завои са твои!'},{id:'s1',n:'Воденицата → Манастира',a:0,b:1,ch:1,fin:'Манастира!'},{id:'s2',n:'Манастира → Бай Кръстьо',a:1,b:2,ch:4,fin:'При Бай Кръстьо!'},{id:'s3',n:'Бай Кръстьо → Алеко',a:2,b:3,ch:6,fin:'Алеко, 1810 м'},{id:'full',n:'Цялото качване',a:0,b:3,ch:8,fin:'Алеко, 1810 м'}];
-let stg=store.get('stage','s0');if(!STAGES.find(x=>x.id===stg)||career.ch<STAGES.find(x=>x.id===stg).ch)stg='s0';let endS=0;
+let duel=store.get('duel',null);{let d=null;try{d=new URLSearchParams(location.search).get('d')}catch(e){}if(d){const [st,s,c,n]=d.split('~'),q=+s;if(STAGES.find(x=>x.id===st)&&Number.isInteger(q)&&q>0&&q<2e6){duel={st,s:q,c:CARS.find(x=>x.id===c)?c:'',n:String(n||'').replace(/[^A-Za-zА-Яа-яЁё0-9 _.-]/g,'').trim().slice(0,16)||'Някой'};store.set('duel',duel)}try{history.replaceState(null,'',location.pathname)}catch(e){}}}
+const stOpen=x=>career.ch>=x.ch||!!duel&&duel.st===x.id;
+let stg=store.get('stage','s0');if(!STAGES.find(x=>x.id===stg)||!stOpen(STAGES.find(x=>x.id===stg)))stg='s0';let endS=0;
 let chal=null;let sel=store.get('car','spark');if(!career.cars[sel])sel='spark';if(career.pro)sel='e46';let mods=career.cars[sel].on,best=store.get('best2',{}),opt=store.get('opt',{mode:'arcade',btn:false,cam:0});opt.mode='arcade';
 const hex=n=>'#'+n.toString(16).padStart(6,'0');
 
@@ -551,7 +567,7 @@ function renderGarage(){renderVis();{const c=CARS.find(c=>c.id===sel),x=STAGES.f
  if(career.pro){$('goStage').textContent='Само до първите завои';$('mission').innerHTML=`<div class="msg"><i style="background:#ffd34d">Т</i><div><b>Ти, неделя, 23:40</b><p>Ключовете бяха на масата, а тя отвън. Тунингована, загряла, с пълен резервоар. Само до първите завои и я връщам. Кой ще разбере?</p></div></div><div class="row" style="margin:0 0 6px"><button class="sec" data-rev="1">Чуй я</button><button class="sec" data-skip="1">Прескочи началото</button></div>`}
  else{const S=STORY[career.ch];$('mission').innerHTML=S?`<div class="msg"><i style="background:${S.col}">${S.who[0]}</i><div><b>${S.who}</b><p>${S.dtxt&&career.debt?S.dtxt:S.txt}</p><small>Мисия ${career.ch+1}/${STORY.length}: ${goalTxt(S.goal)} · награда ${fmtL(S.rew)}</small></div></div>`:`<div class="msg"><i style="background:#ffd34d">👑</i><div><b>Цар на Алеко</b><p>Историята е минала. Карай за рекорди и пари.</p></div></div>`;const nw=chalNew();if(nw)$('mission').innerHTML+=`<button class="sec" data-more="1" style="width:100%;margin:0 0 12px">${nw===1?'Чака те 1 допълнителна мисия':'Чакат те '+nw+' допълнителни мисии'}</button>`}
  $('cars').innerHTML=CARS.map(c0=>{const own=!!career.cars[c0.id],c=(q=>{const m=own?clean(q,career.cars[c0.id].on):{},w=pwr(q,m);return Object.assign(q,{hp:Math.round(q.hp*w.p),nm:Math.round(q.nm*w.t),pace:q.pace*w.p,kg:q.kg-(m.light?80:0)})})(tuned(c0,own&&career.cars[c0.id].on)),b=best[c.id+'@'+stg];return `<button class="car${own?'':' locked'}" data-id="${c.id}" aria-pressed="${c.id===sel}">${own?'':`<span class="price${c.id!=='lada'&&career.money>=PRICE[c.id]?' can':''}">${c.id==='lada'?'🔒 Дядо я пази':(career.money>=PRICE[c.id]?'Купи · ':'')+fmtL(PRICE[c.id])}</span>`}${carSvg(c)}<span class="plate"><i>BG</i><em>${c.plate}</em></span><h3>${c.name}</h3><div class="spec"><u>Темпо</u><span class="bar"><i style="width:${Math.min(100,c.pace/1.73)}%;background:#ffd34d"></i></span><b>${Math.min(10,c.pace/17.3).toFixed(1)} / 10</b><u>Мощност</u><span class="bar"><i style="width:${Math.min(100,c.hp/mx.hp*100)}%"></i></span><b>${c.hp} к.с.</b><u>Въртящ</u><span class="bar"><i style="width:${Math.min(100,c.nm/mx.nm*100)}%"></i></span><b>${c.nm} Нм</b><u>Маса</u><span class="bar"><i style="width:${c.kg/mx.kg*100}%"></i></span><b>${c.kg} кг</b><u>Задвижване</u><span></span><b>${dnm(c)}</b></div><div class="chr"><b>${CHAR[c.id].n}</b>${CHAR[c.id].d}</div><p class="note">${c.blurb}</p>${c.id==='spark'?'<p class="note"><b>Наем:</b> 0.39 лв/мин, удържа се на финала</p>':c.id==='suv'?'<p class="note"><b>Мама:</b> 15 лв за всеки удар, за боя</p>':c.id==='lada'?'<p class="note"><b>Дядо:</b> безплатна, ако я върнеш с пълен резервоар</p>':''}<p class="note"><b>Рекорд:</b> ${b?fmtT(b.t)+' · '+b.s.toLocaleString('bg')+' т.':'още няма'}</p></button>`}).join('');
- requestAnimationFrame(()=>carsCenter());
+ duelShow();$('bLb').hidden=!lbOn()||!!career.pro;requestAnimationFrame(()=>carsCenter());
  const car=CARS.find(c=>c.id===sel);
  const cc=career.cars[sel],rent=sel==='spark'||sel==='suv'||(sel==='lada'&&false);
  const block=id=>sel==='spark'&&id!=='winter'?'Колата е под наем. Стамат не пипа чужди коли с GPS тракер.':sel==='suv'&&id!=='winter'?'Мамината е. Ако я флашнеш, ще разбере по разхода.'
@@ -567,7 +583,7 @@ function renderGarage(){renderVis();{const c=CARS.find(c=>c.id===sel),x=STAGES.f
   $('mods').innerHTML=`<div class="dyno"><span><b>${Math.round(T.hp*q.p)}</b> к.с.</span><span><b>${Math.round(T.nm*q.t)}</b> Нм</span><span><b>${T.kg-(cm.light?80:0)}</b> кг</span><button class="sec" data-rev="1">${T.ev?'Чуй я… тихо е':'Чуй я'}</button></div>`
   +(lk?`<p class="note">${lk}</p>`:'')+sec('Мотор',ok.filter(m=>m.g==='power'||['stage1','stage2','inj','dpf','k24'].includes(m.id)))+sec('Гърнета',ok.filter(m=>m.g==='ex'),'<small>едно по едно</small>')+sec('Компютър',ok.filter(m=>m.g==='code'))+(cm.pops&&cc.has.pops?pbHtml(sel):'')+sec('Ходова част',ok.filter(m=>['weld','crv4','hctl','winter'].includes(m.id)))}
  $('chals').innerHTML=CHALS.map(x=>{const lk=career.ch<x.ch,dn=(career.chal||{})[x.id];return `<button class="mod chl" data-ch="${x.id}" aria-pressed="${chal===x}" ${lk?'disabled':''}><i style="background:${x.col}">${x.who[0]}</i><span><b>${x.n}${dn?' ✓':''}</b>${lk?`<small>🔒 Отключва се след мисия ${x.ch} от историята</small>`:`<small>${x.who}: „${x.txt}“</small><em>${x.goal} · ${fmtL(dn?Math.round(x.rew/4):x.rew)}</em>`}</span></button>`}).join('');
- $('stages').innerHTML=STAGES.map(x=>{const lk=career.ch<x.ch,km=stKm(x);return `<button class="stg" data-st="${x.id}" aria-pressed="${!chal&&x.id===stg}" ${lk?'disabled':''}><b>${x.n}</b><small>${lk?'🔒 Мисия '+(x.ch+1):km.toFixed(1)+' км'}</small>${lk?'':`<em>${starsTxt(x)}</em>`}</button>`}).join('');
+ $('stages').innerHTML=STAGES.map(x=>{const lk=!stOpen(x),km=stKm(x);return `<button class="stg" data-st="${x.id}" aria-pressed="${!chal&&x.id===stg}" ${lk?'disabled':''}><b>${x.n}</b><small>${lk?'🔒 Мисия '+(x.ch+1):km.toFixed(1)+' км'}</small>${lk?'':`<em>${starsTxt(x)}</em>`}</button>`}).join('');
  opt.mode='arcade';$('opt-btn').checked=opt.btn;document.documentElement.classList.toggle('btnsteer',opt.btn);
 }
 // in-page yes/no (the artifact viewer blocks the browser's confirm dialogs)
@@ -1670,7 +1686,7 @@ function setup(){const m={...mods};C=tuned(CARS.find(c=>c.id===sel),m);Object.as
  const {p:pw,t:tq}=pwr(C,m),kg=C.kg-(m.light?80:0);
  C=Object.assign({},C,{m,ch:Object.assign({},CH0,CHAR[C.id],C.id==='civic'&&C.vis&&C.vis.side==='vtec'?{pts:1.1}:{},m.hctl?{yaw:1.12,ret:.85,pull:1.15}:{},m.crv4&&m.k24?{ret:.85}:{}),torque:C.nm*tq,power:C.pace*C.kg*pw,feel:C.hp*745.7*pw/kg,sp:carVoice(C,m),pb:m.pops?pbOf(C.id):null,mu:m.winter?1.14:.84,L:C.a+C.b,I:kg*C.a*C.b*1.05,kg});LU.uR.value=C.id==='evo'?1.55:1;if(m.light)C.ch.yaw*=1.05;C.ch.boost=m.bigt||m.turbo?1:0;
  if(mesh){scene.remove(mesh.g);freeCar(mesh.g)}mesh=buildCar(C);scene.add(mesh.g);mesh.g.position.y=-.02;mesh.body.position.y=(C.lift||0)+((m.stage1||m.weld)?-.04:0);
- if(career.ch<(STAGES.find(x=>x.id===stg)||{}).ch)stg='s0';const SG=STAGES.find(x=>x.id===stg),[sA0,sB]=stS(SG),sA=chal&&chal.from?R.len-chal.from:sA0;endS=sB;let i=0;while(i<R.n-2&&R.s[i]<sA)i++;i=Math.min(R.n-2,i);car={x:R.x[i],z:R.z[i],h:yawOf(i),vx:0,vz:0,w:0,steer:0,u:0,thr:0,gear:1,rpm:900,ax:0,hint:i,maxS:R.s[i],s0:R.s[i],score:0,combo:0,mult:1,kick:0,dt:0,quiet:0,t:0,hits:0,bestAng:0,longest:0,y:R.el[i],pitch:0,roll:0,spin:0,lat:0,back:0,shift:0,alR:0,vf:0,vl:0,spd:0};
+ if(!chal&&!stOpen(STAGES.find(x=>x.id===stg)||STAGES[0]))stg='s0';const SG=STAGES.find(x=>x.id===stg),[sA0,sB]=stS(SG),sA=chal&&chal.from?R.len-chal.from:sA0;endS=sB;let i=0;while(i<R.n-2&&R.s[i]<sA)i++;i=Math.min(R.n-2,i);car={x:R.x[i],z:R.z[i],h:yawOf(i),vx:0,vz:0,w:0,steer:0,u:0,thr:0,gear:1,rpm:900,ax:0,hint:i,maxS:R.s[i],s0:R.s[i],score:0,combo:0,mult:1,kick:0,dt:0,quiet:0,t:0,hits:0,bestAng:0,longest:0,y:R.el[i],pitch:0,roll:0,spin:0,lat:0,back:0,shift:0,alR:0,vf:0,vl:0,spd:0};
  skLast[0]=skLast[1]=null;skP.fill(0);tkA._full=skA._full=true;skA.updateRange.count=tkA.updateRange.count=-1;skA.needsUpdate=true;tkLast.fill(null);tkP.fill(0);tkG.attributes.position.needsUpdate=true;spray.clear();smoke.clear();trafClear();misSetup();camInit=true;$('combo').textContent='';}
 const GR=[3.9,2.25,1.48,1.1,.86,.7],FD=3.3,RW=.32,g9=9.81;
 function torqueAt(rpm){const r=rpm/1000;return r<1.2?.5:r<1.75?.5+(r-1.2)/.55*.5:r<2.8?1:r<4.6?1-(r-2.8)/1.8*.42:0}
@@ -2150,6 +2166,7 @@ function finish(){state.run=false;$('zone').hidden=true;tutHide();$('bAgain').te
   $('zl').innerHTML=zonesIn(SG).map(z=>`<div><span>${z.n}</span><b>${st3((c.zr||{})[z.k]||0)}</b></div>`).join('');
   $('pay').innerHTML=[['Точки → кинти','+'+fmtL(earn)],...(C.ch.taxi?[['Клиентът плати'+(stN?' + бакшиш':''),'+'+fmtL(fare)]]:[]),...(pock?[['Мама: „Браво, без драскотина“','+'+fmtL(pock)]]:[]),...(c.zpay?[['Нови звезди','+'+fmtL(c.zpay)]]:[]),...(rent?[['Наем „Искра“ ('+Math.ceil(c.t/60)+' мин)','−'+(rent.toFixed(2))+' лв']]:[]),...(mum?[['Мама удържа за боя','−'+fmtL(mum)]]:[]),...(mz&&mz.pay?[['Мисия: '+chal.n,'+'+fmtL(mz.pay)]]:[]),...(done?[['Мисия: '+done.who,'+'+fmtL(done.rew)]]:[]),...(back?[['Връщаш на Тошко','−'+fmtL(back)],...(quit?[]:[['Остава да му дължиш',fmtL(career.debt)]])]:[]),['В джоба',fmtL(career.money)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')+(done?`<div class="msg"><i style="background:${done.col}">${done.who[0]}</i><div><b>${done.who}</b><p>${done.dok&&owed?done.dok:done.ok}</p></div></div>`:'')+(quit?`<div class="msg"><i style="background:#4fa3ff">Т</i><div><b>Тошко</b><p>Квит сме. Колата пак върви, даже не дърпа наляво. Следващия път питай.</p></div></div><div class="msg"><i style="background:#9ad04a">Д</i><div><b>Дядо</b><p>Разбрах, че си си оправил дълговете. Вземи Жигулата. И нея да не я намеря в преспа.</p></div></div>`:'')+(mz?`<div class="msg"><i style="background:${chal.col}">${chal.who[0]}</i><div><b>${chal.who}</b><p>${mz.win?chal.ok:chal.no}</p></div></div>`:'')}
  $('res').innerHTML=[['Точки',Math.round(c.score).toLocaleString('bg')],['Време',fmtT(c.t)],['Най-голям ъгъл',Math.round(c.bestAng)+'°'],['Най-дълъг дрифт',c.longest.toFixed(1)+' с'],['Удари',c.hits],...(zonesIn(SG).length?[['Звезди',Object.values(c.zr||{}).reduce((a,b)=>a+b,0)+' / '+zonesIn(SG).length*3]]:[])].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
+ lbFinish(c);
  {const cv=shareCard(c);$('card').hidden=!cv;if(cv){cv.toBlob(bl=>{if(!bl)return;if(SHOT.url)URL.revokeObjectURL(SHOT.url);SHOT.blob=bl;SHOT.url=URL.createObjectURL(bl);$('cardImg').src=SHOT.url},'image/jpeg',.88)}}
  $('finish').hidden=false;if(eng)for(const g of[eng.rg,eng.cg,eng.eg,eng.twg,eng.hs,eng.wg,eng.wgh])if(g)g.gain.value=0}
 function togglePause(){if(!state.run)return;state.paused=!state.paused;$('pause').hidden=!state.paused;if(AC){state.paused?AC.suspend():sndOn&&AC.resume()}}
@@ -2167,6 +2184,66 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.run&
 $('gpx').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const doc=new DOMParser().parseFromString(await f.text(),'application/xml');const tp=[...doc.querySelectorAll('trkpt,rtept')].map(p=>[+p.getAttribute('lat'),+p.getAttribute('lon'),+(p.querySelector('ele')||{}).textContent||0]).filter(p=>isFinite(p[0])&&isFinite(p[1]));
  const thin=[];for(const p of tp){const q=thin[thin.length-1];if(!q||Math.hypot((p[0]-q[0])*110540,(p[1]-q[1])*81900)>12)thin.push(p)}
  if(thin.length<10)throw 0;if(thin[0][2]>thin[thin.length-1][2])thin.reverse();customTrack=true;buildWorld(trim(thin));setup();$('gpxinfo').textContent=`Зареден трак: ${thin.length} точки, ${(R.len/1000).toFixed(1)} км. Пътят винаги се кара нагоре.`}catch(err){$('gpxinfo').textContent='Не успях да прочета този GPX. Трябват точки с lat/lon и височина.'}});
+
+/* ---------- leaderboard and dares ---------- */
+// scores live in Firestore, reached over plain REST. Without FB (and outside the public site) only the dare links are on.
+const FB=/*FB*/null,SITE='https://stratievfx.github.io/aleko-drift/',lbOn=()=>!!FB&&/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const NICK=/^[A-Za-zА-Яа-яЁё0-9 _.-]{2,16}$/,cleanN=s=>String(s||'').replace(/[^A-Za-zА-Яа-яЁё0-9 _.-]/g,'').replace(/\s+/g,' ').trim().slice(0,16),okN=s=>NICK.test(s)&&/[A-Za-zА-Яа-яЁё0-9]/.test(s);
+const nf=v=>Math.round(v).toLocaleString('bg'),carN=id=>(CARS.find(c=>c.id===id)||{name:''}).name,stN=id=>(STAGES.find(x=>x.id===id)||STAGES[1]).n;
+const ordN=n=>{const a=n%10,b=n%100;return n+(b>10&&b<20?'-и':a===1?'-ви':a===2?'-ри':a===7||a===8?'-ми':'-и')};
+// weeks turn over on Monday 00:00 UTC, counted the same way in the database rules
+const wk=()=>Math.floor((Date.now()-345600000)/604800000),wkB=st=>st+'-w'+wk();
+let lb=Object.assign({n:'',me:{},pend:{}},store.get('lb',{}));const saveLb=()=>store.set('lb',lb);
+const LB={tok:null,exp:0,
+ async rq(u,b,auth,form){const c=new AbortController(),tm=setTimeout(()=>c.abort(),9000);try{const r=await fetch(u,{method:b?'POST':'GET',signal:c.signal,headers:Object.assign(b?{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'}:{},auth?{Authorization:'Bearer '+auth}:{}),body:b?form?b:JSON.stringify(b):undefined}),j=await r.json().catch(()=>null);if(!r.ok){const e=new Error('http '+r.status);e.st=r.status;throw e}return j}finally{clearTimeout(tm)}},
+ // a silent anonymous account, made only when somebody signs up for the board
+ auth(){if(this.tok&&Date.now()<this.exp)return Promise.resolve(this.tok);if(this.au)return this.au;return this.au=(async()=>{await 0;try{let j;
+  if(lb.rt)try{j=await this.rq((FB.tk||'https://securetoken.googleapis.com')+'/v1/token?key='+FB.apiKey,'grant_type=refresh_token&refresh_token='+encodeURIComponent(lb.rt),0,1);j={idToken:j.id_token,refreshToken:j.refresh_token,localId:j.user_id,expiresIn:j.expires_in}}catch(e){if(!e.st||e.st>=500)throw e;lb.rt=lb.uid=null;Object.entries(lb.me).forEach(([b,q])=>{lb.pend[b]=q});lb.me={}}
+  if(!j)j=await this.rq((FB.au||'https://identitytoolkit.googleapis.com')+'/v1/accounts:signUp?key='+FB.apiKey,{returnSecureToken:true});
+  lb.rt=j.refreshToken;lb.uid=j.localId;saveLb();this.tok=j.idToken;this.exp=Date.now()+(+j.expiresIn-120)*1000;return this.tok}finally{this.au=null}})()},
+ root:()=>(FB.fs||'https://firestore.googleapis.com')+'/v1/projects/'+FB.projectId+'/databases/(default)/documents',
+ path:b=>'projects/'+FB.projectId+'/databases/(default)/documents/boards/'+b+'/scores/'+lb.uid,
+ async put(b,q){const tk=await this.auth();await this.rq(this.root()+':commit',{writes:[{update:{name:this.path(b),fields:{n:{stringValue:lb.n},s:{integerValue:String(q.s)},c:{stringValue:q.c},t:{integerValue:String(q.t)}}},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]},tk)},
+ // everything waiting to go out: new bests, or all of it after a change of name. No signal means it waits for the next time.
+ flush(){if(!lbOn()||!lb.n)return Promise.resolve(true);return this.fl||(this.fl=(async()=>{await 0;try{for(const b of Object.keys(lb.pend)){const q=lb.pend[b];if(/-w/.test(b)&&!b.endsWith('-w'+wk())){delete lb.pend[b];saveLb();continue}
+   try{await this.put(b,q);if(!lb.me[b]||q.s>=lb.me[b].s)lb.me[b]=q;if(lb.pend[b]===q)delete lb.pend[b];saveLb()}catch(e){if(e.st===403||e.st===400){delete lb.pend[b];saveLb();console.warn('score refused',b);continue}return false}}return true}finally{this.fl=null}})())},
+ add(st,s,c,t){for(const b of[st,wkB(st)]){const o=lb.pend[b]||lb.me[b];if(!o||s>o.s)lb.pend[b]={s,c,t}}saveLb()},
+ async count(b,s){const w=s===undefined?{}:{where:{fieldFilter:{field:{fieldPath:'s'},op:'GREATER_THAN',value:{integerValue:String(s)}}}};const j=await this.rq(this.root()+'/boards/'+b+':runAggregationQuery',{structuredAggregationQuery:{structuredQuery:Object.assign({from:[{collectionId:'scores'}]},w),aggregations:[{alias:'n',count:{}}]}});return +j[0].result.aggregateFields.n.integerValue},
+ async top(b){const j=await this.rq(this.root()+'/boards/'+b+':runQuery',{structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'s'},direction:'DESCENDING'}],limit:50}});return j.filter(x=>x.document).map(x=>{const f=x.document.fields;return{id:x.document.name.split('/').pop(),n:cleanN(f.n.stringValue),s:+f.s.integerValue,c:f.c.stringValue,t:+f.t.integerValue}})},
+ async wipe(){for(let i=0;i<9&&this.fl;i++)await this.fl;const bs=Object.keys(lb.me);if(bs.length){const tk=await this.auth();await this.rq(this.root()+':commit',{writes:bs.map(b=>({delete:this.path(b)}))},tk)}lb={n:'',me:{},pend:{}};this.tok=null;saveLb()}};
+// ---- the board itself
+let lbS={st:'s1',w:1},lbN=0;const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+async function lbShow(st){if(st)lbS.st=st;const o=$('lb'),b=lbS.w?wkB(lbS.st):lbS.st,my=++lbN;o.hidden=false;document.activeElement&&document.activeElement.blur();
+ $('lbSt').replaceChildren(...STAGES.map(x=>{const q=el('button','',x.id==='s0'?'Загрявка':x.id==='full'?'Цялото':x.n);q.dataset.st=x.id;q.setAttribute('aria-pressed',x.id===lbS.st);return q}));document.querySelectorAll('#lbW button').forEach(q=>q.setAttribute('aria-pressed',+q.dataset.w===lbS.w));
+ $('lbMe').hidden=!lb.n;$('lbNk').textContent=lb.n;const L=$('lbL');L.replaceChildren(el('p','note','Зареждам…'));
+ try{await LB.flush();const T=await LB.top(b),me=lb.me[b];let rk=T.findIndex(x=>x.id===lb.uid);if(me&&rk<0)rk=await LB.count(b,me.s);if(my!==lbN)return;
+  const row=(i,x,m)=>{const r=el('div','lbr'+(m?' me':'')+(i<3?' top':''));r.append(el('i','',i+1));const d=el('span');d.append(el('b','',x.n),el('small','',carN(x.c)+' · '+fmtT(x.t)));r.append(d,el('strong','',nf(x.s)));return r};
+  L.replaceChildren(...(T.length?T.map((x,i)=>row(T.findIndex(y=>y.s===x.s),x,x.id===lb.uid)):[el('p','note',lbS.w?'Тази седмица още никой не е карал тук. Мястото е свободно, батка.':'Още никой. Първият влиза в историята.')]));
+  if(me&&rk>=T.length&&T.length)L.append(el('p','note','…'),row(rk,Object.assign({n:lb.n},me),true))}
+ catch(e){if(my!==lbN)return;L.replaceChildren(el('p','note','Няма връзка с класацията. Резултатите ти се пазят и ще се качат, щом има интернет.'))}}
+$('lbSt').onclick=e=>{const q=e.target.closest('[data-st]');if(q)lbShow(q.dataset.st)};$('lbW').onclick=e=>{const q=e.target.closest('[data-w]');if(q){lbS.w=+q.dataset.w;lbShow()}};$('lbX').onclick=()=>{$('lb').hidden=true;lbN++};
+$('lbDel').onclick=async()=>{if(!await ask('Да изтрия ли прякора и всичките ти резултати от класацията?','Да, изтрий','Не'))return;try{await LB.wipe();$('fN').value='';lbShow()}catch(e){pop('Няма връзка','пробвай пак след малко')}};
+$('lbRen').onclick=()=>{$('nkI').value=lb.n;$('nk').hidden=false;$('nkI').focus()};$('nkX').onclick=()=>{$('nk').hidden=true};
+function setNick(v){v=cleanN(v);if(!okN(v))return false;if(v!==lb.n){lb.n=v;for(const b in lb.me)if(!lb.pend[b])lb.pend[b]=Object.assign({},lb.me[b]);saveLb()}return true}
+$('nkF').onsubmit=e=>{e.preventDefault();if(!setNick($('nkI').value)){$('nkE').textContent='Между 2 и 16 букви или цифри.';return}$('nkE').textContent='';$('nk').hidden=true;lbShow()};
+for(const i of['nkI','fN'])for(const t of['keydown','keyup'])$(i).addEventListener(t,e=>e.stopPropagation());
+// ---- after a run
+let run1=null;async function lbFinish(c){const box=$('fLb'),ok=!chal&&!customTrack&&c.score>=100;box.hidden=!ok;run1=null;if(!ok)return;const r=run1={st:stg,s:Math.round(c.score),c:C.id,t:Math.max(1,Math.round(c.t))};
+ {const D=duel&&duel.st===stg?duel:null,q=$('fD');q.hidden=!D;if(D){const w=r.s>D.s;q.textContent=w?'Би '+D.n+' с '+nf(r.s-D.s)+' точки! Върни предизвикателството.':r.s===D.s?'Равен с '+D.n+'. Трябва реванш.':'Не ти стигнаха '+nf(D.s-r.s)+' точки до '+D.n+'.';q.className='duelr'+(w?' win':'');if(w){duel.won=1;store.set('duel',duel)}}}
+ const on=lbOn();$('fF').hidden=!on||!!lb.n;$('fSee').hidden=!on;$('fR').hidden=!on;if(!on)return;$('fR').textContent='Гледам на кое място си…';if(lb.n)LB.add(r.st,r.s,r.c,r.t);await lbRank(r)}
+async function lbRank(r){const W=wkB(r.st);try{if(lb.n&&!await LB.flush())throw 0;const sc=b=>Math.max(r.s,(lb.n&&lb.me[b]||{s:0}).s),[a,w]=await Promise.all([LB.count(r.st,sc(r.st)),LB.count(W,sc(W))]);if(run1!==r)return;
+  $('fR').textContent=(lb.n?(w?ordN(w+1)+' си тази седмица':'Първи си тази седмица!'):(w?'С този резултат си '+ordN(w+1)+' тази седмица':'С този резултат си първи тази седмица!'))+' · '+ordN(a+1)+' за всички времена'}
+ catch(e){if(run1===r)$('fR').textContent=lb.n?'Няма връзка с класацията. Резултатът е запазен и ще се качи по-късно.':'Няма връзка с класацията в момента.'}}
+$('fF').onsubmit=async e=>{e.preventDefault();if(!setNick($('fN').value)){$('fE').textContent='Между 2 и 16 букви или цифри.';return}$('fE').textContent='';$('fN').blur();$('fF').hidden=true;const r=run1;if(!r)return;LB.add(r.st,r.s,r.c,r.t);$('fR').textContent='Записвам те…';await lbRank(r)};
+$('fSee').onclick=()=>lbShow(run1?run1.st:stg);
+// ---- dares: a link that carries the score to beat
+const dareUrl=(r,n)=>SITE+'?d='+encodeURIComponent([r.st,r.s,r.c,n].join('~'));
+$('fDare').onclick=async()=>{const r=run1;if(!r)return;const u=dareUrl(r,lb.n||'Един приятел'),x='Направих '+nf(r.s)+' точки на „'+stN(r.st)+'“ с '+carN(r.c)+'. Бий ме, ако можеш:';
+ try{if(navigator.share){await navigator.share({title:'Алеко Дрифт',text:x,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(x+' '+u);pop('Линкът е копиран','прати го на когото трябва');$('fDare').textContent='Копирано ✓';setTimeout(()=>$('fDare').textContent='⚔️ Бий ме',2500)}catch(e){$('fU').hidden=false;$('fU').value=u;$('fU').select()}};
+function duelShow(){const q=$('duel');q.hidden=!duel;if(!duel)return;const p=el('div','msg'),i=el('i','','⚔️'),d=el('div'),w=el('div','row');i.style.background='#ff5a4f';d.append(el('b','',duel.won?'Би '+duel.n+'!':duel.n+' те предизвиква'),el('p','',nf(duel.s)+' точки на „'+stN(duel.st)+'“'+(carN(duel.c)?' с '+carN(duel.c):'')+'. '+(duel.won?'Сега ти му прати линк.':'Можеш ли повече?')));
+ const go=el('button','sec',duel.won?'Пак':'Приемам'),no=el('button','sec',duel.won?'Готово':'Отказвам');go.onclick=()=>{if(career.pro)proOver();chal=null;stg=duel.st;store.set('stage',stg);toGarage();start()};no.onclick=()=>{duel=null;store.set('duel',null);if(!stOpen(STAGES.find(x=>x.id===stg)))stg='s0';renderGarage();setup()};w.style.margin='6px 0 0';w.append(go,no);d.append(w);p.append(i,d);q.replaceChildren(p)}
+$('bLb').onclick=()=>lbShow(stg);if(lbOn())setTimeout(()=>LB.flush(),4000);
 
 document.documentElement.classList.add('garage-on');buildWorld(trim(ROUTE));renderGarage();setup();
 requestAnimationFrame(frame);

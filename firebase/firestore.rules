@@ -1,0 +1,36 @@
+rules_version = '2';
+// Leaderboards: boards/{board}/scores/{uid}. Board is a stage ("s1") or a stage and a week ("s1-w2973").
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // metres per stage, a little generous
+    function metres(st) {
+      return {'s0': 1700, 's1': 3400, 's2': 4500, 's3': 6000, 'full': 13500}[st];
+    }
+    // weeks start on Monday 00:00 UTC
+    function week() {
+      return (request.time.toMillis() - 345600000) / 604800000;
+    }
+    function openBoard(b) {
+      return b in ['s0', 's1', 's2', 's3', 'full'] || b.split('-w')[1] == string(int(week()));
+    }
+    function sane(d, m) {
+      return d.keys().hasOnly(['n', 's', 'c', 't', 'at']) && d.keys().hasAll(['n', 's', 'c', 't', 'at'])
+        && d.n is string && d.n.matches('^[A-Za-zА-Яа-яЁё0-9 _.-]{2,16}$')
+        && d.c is string && d.c.matches('^[a-z0-9]{2,8}$')
+        && d.s is int && d.t is int && d.at == request.time
+        // the most a car can earn per metre and per second, and the fastest possible climb
+        && d.s >= 100 && d.s <= m * 130 && d.s <= d.t * 2600
+        && d.t >= m / 50 && d.t <= 7200;
+    }
+
+    match /boards/{board}/scores/{uid} {
+      allow read: if board.matches('^(s0|s1|s2|s3|full)(-w[0-9]{4})?$');
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && board.matches('^(s0|s1|s2|s3|full)(-w[0-9]{4})?$') && openBoard(board)
+        && sane(request.resource.data, metres(board.split('-w')[0]))
+        && (resource == null || request.resource.data.s >= resource.data.s);
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

@@ -16,6 +16,18 @@ Low-poly дрифт игра в браузъра: нагоре по истинс
 Кодът е в `src/game.html`. След промяна пусни `python3 src/build.py`, което прави `index.html`.
 За локална проба: `python3 -m http.server` и отвори http://localhost:8000.
 
+## Класация
+
+Резултатите се пазят във Firebase (Firestore), без сървър. Включва се така:
+
+1. Нов проект в https://console.firebase.google.com
+2. Authentication → Sign-in method → включи **Anonymous**
+3. Firestore Database → Create database → регион в Европа, production mode
+4. Firestore → Rules → постави съдържанието на `firebase/firestore.rules` и Publish
+5. В `src/game.html` замени `/*FB*/null` с `{apiKey:'…',projectId:'…'}` и пусни `python3 src/build.py`
+
+Докато стъпка 5 не е направена, класацията е скрита, а „Бий ме“ работи.
+
 ## Данни и библиотеки
 
 Път: © OpenStreetMap contributors (ODbL). Височини: EU-DEM, Copernicus. three.js (MIT). Шрифтове Rubik и Russo One (OFL). Виж `LICENSES.txt`.
