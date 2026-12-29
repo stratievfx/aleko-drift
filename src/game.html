@@ -2118,7 +2118,7 @@ $('gpx').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 
 /* ---------- leaderboard and dares ---------- */
 // scores live in Firestore, reached over plain REST. Without FB (and outside the public site) only the dare links are on.
-const FB=/*FB*/null,SITE='https://stratievfx.github.io/aleko-drift/',lbOn=()=>!!FB&&/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const FB=/*FB*/{apiKey:'AIzaSyDSx4eG-ogr1ysmd-lyCfygHT01UwXBR6w',projectId:'aleko-drift-test'},SITE='https://stratievfx.github.io/aleko-drift/',lbOn=()=>!!FB&&/(^|\.)github\.io$|^localhost$/.test(location.hostname);
 const NICK=/^[A-Za-zА-Яа-яЁё0-9 _.-]{2,16}$/,cleanN=s=>String(s||'').replace(/[^A-Za-zА-Яа-яЁё0-9 _.-]/g,'').replace(/\s+/g,' ').trim().slice(0,16),okN=s=>NICK.test(s)&&/[A-Za-zА-Яа-яЁё0-9]/.test(s);
 const nf=v=>Math.round(v).toLocaleString('bg'),carN=id=>(CARS.find(c=>c.id===id)||{name:''}).name,stN=id=>(STAGES.find(x=>x.id===id)||STAGES[1]).n;
 const ordN=n=>{const a=n%10,b=n%100;return n+(b>10&&b<20?'-и':a===1?'-ви':a===2?'-ри':a===7||a===8?'-ми':'-и')};
