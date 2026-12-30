@@ -32,5 +32,16 @@ service cloud.firestore {
         && (resource == null || request.resource.data.s >= resource.data.s);
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
+
+    // Progress: saves/{code}. Knowing the 12-character code is the key, so codes can be fetched one by one but never listed.
+    match /saves/{code} {
+      allow get: if code.matches('^[A-HJ-NP-Z2-9]{12}$');
+      allow create, update: if request.auth != null
+        && code.matches('^[A-HJ-NP-Z2-9]{12}$')
+        && request.resource.data.keys().hasOnly(['d', 'r', 'at']) && request.resource.data.keys().hasAll(['d', 'r', 'at'])
+        && request.resource.data.d is string && request.resource.data.d.size() < 30000
+        && request.resource.data.r is int && request.resource.data.at == request.time
+        && (resource == null ? request.resource.data.r == 1 : request.resource.data.r == resource.data.r + 1);
+    }
   }
 }
